@@ -31,23 +31,23 @@ export const UsView: React.FC = () => {
   return (
     <div className="space-y-10 sm:space-y-14 relative font-sans">
       {/* Full-Canvas Two-Tone Pink Ambient Bleed + Floating Hearts Behind Panels */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+      <div className="fixed inset-0 w-screen h-[100dvh] pointer-events-none overflow-hidden z-0" aria-hidden="true">
         <div
-          className="us-petal-glow absolute -top-24 -left-24 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-25"
+          className="us-petal-glow absolute top-0 left-0 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-25"
           style={{
-            background: 'radial-gradient(circle, #f472b6 0%, #fbcfe8 35%, transparent 72%)'
+            background: 'radial-gradient(circle, #f472b6 0%, #fbcfe8 32%, transparent 68%)'
           }}
         />
         <div
-          className="us-petal-glow-alt absolute top-1/3 -right-28 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-20"
+          className="us-petal-glow-alt absolute top-1/3 right-0 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-20"
           style={{
-            background: 'radial-gradient(circle, #fbcfe8 0%, #f472b6 45%, transparent 72%)'
+            background: 'radial-gradient(circle, #fbcfe8 0%, #f472b6 40%, transparent 68%)'
           }}
         />
         <div
-          className="us-petal-glow absolute -bottom-24 left-1/4 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-20"
+          className="us-petal-glow absolute bottom-4 left-1/4 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-20"
           style={{
-            background: 'radial-gradient(circle, #f9a8d4 0%, #db2777 45%, transparent 72%)'
+            background: 'radial-gradient(circle, #f9a8d4 0%, #db2777 40%, transparent 68%)'
           }}
         />
 
