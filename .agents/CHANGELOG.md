@@ -2,7 +2,14 @@
 
 ## 🏆 Official Stable & Major Releases
 
-*(No official stable releases yet. Active iteration in Beta below.)*
+### 💗 Cinema Chronicle v2.0.0 — For My Pondaati, Naadia — *2026-12-12*
+
+What started as a personal 35mm film diary became something much bigger the moment you showed up in the comment section of a *La La Land* review on February 8, 2025. Between *Before Sunrise* four days later, chaotic Harry Potter comment wars, 3 AM horror behind a teddy bear, forty episodes of *Game of Thrones*, and finally watching *La La Land* together, Letterboxd quietly became the place where we met, teased each other, and grew closer.
+
+**`v2.0.0`** brings both of our archives together under one roof — and hides **`Us <3`** behind a little pulsing heart next to your name, waiting for you to unlock our story in black and two-tone pink.
+
+- 💌 **Our Story (`Us <3`)**: Every shared film, every *nadu !* recommendation, our real comment threads from the margins, *Game of Thrones*, and a date-night picker for all the movies still waiting for us.
+- ✨ **Your Own Archive (`@naadia_777`)**: All 723 of your films, your 170 reviews, your *Bones and All* devotion, and your *Mani Ratnam Ranked* list, preserved side-by-side with mine.
 
 ---
 

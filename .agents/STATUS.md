@@ -1,6 +1,6 @@
 # 🎬 Cinema Chronicle — Status & Fast Handoff
 
-- **Active Version**: `v2.0.0 BETA` (*The Us <3 Love-Letter Edition*) — source of truth in `src/version.ts`
+- **Active Version**: `v2.0.0` (*Us <3*) — source of truth in `src/version.ts`
 - **Live Deploy**: Vercel continuous deploy on push to `origin/main` (`cinema-chronicle-brown.vercel.app`)
 - **Direct Links**: Default opens `@rathhh`; `?profile=naadia` opens directly into Naadia (`@naadia_777`). No URL bypass for `Us <3` — unlocked via the pulsing `♡` next to `@naadia_777` after answering the 2-question quiz.
 
