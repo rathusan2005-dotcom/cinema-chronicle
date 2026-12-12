@@ -165,10 +165,36 @@ body {
   animation: petalDriftAlt 20s ease-in-out infinite;
 }
 
+@keyframes floatHeart {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9) rotate(-6deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(14px, -36px, 0) scale(1.06) rotate(6deg);
+    opacity: 0.28;
+  }
+  80% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translate3d(-10px, -72px, 0) scale(0.92) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.us-floating-heart {
+  animation: floatHeart 14s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .us-heartbeat,
   .us-petal-glow,
-  .us-petal-glow-alt {
+  .us-petal-glow-alt,
+  .us-floating-heart {
     animation: none !important;
   }
 }

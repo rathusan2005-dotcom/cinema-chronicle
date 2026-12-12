@@ -136,7 +136,7 @@ export function App() {
 
       {/* Main Content Area — Immediate First-Viewport Immersion */}
       <main
-        className={`flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 space-y-8 sm:space-y-12 ${
+        className={`flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 space-y-8 sm:space-y-12 relative ${
           vaultMode === 'us' ? 'pb-16 sm:pb-20' : 'pb-36 sm:pb-40'
         }`}
       >
@@ -217,7 +217,11 @@ export function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-foil)]" />
-            <span className="font-editorial italic text-sm text-[var(--text-secondary)]">
+            <span
+              className={`text-sm text-[var(--text-secondary)] ${
+                vaultMode === 'us' ? 'font-sans font-medium' : 'font-editorial italic'
+              }`}
+            >
               {vaultMode === 'us'
                 ? 'Cinema Chronicle — Us <3 · Rath (@rathhh 🐅) & Naadia (@naadia_777 ✨)'
                 : archiveBundle.footerTagline}
@@ -232,8 +236,12 @@ export function App() {
                 ? '189 Shared Films · 4 Unanimous 5★s'
                 : `${stats.totalBoxdFilms} Films · ${stats.totalWrittenReviews} Written Reviews`}
             </span>
-            <span>·</span>
-            <span>100% Local-First Execution</span>
+            {vaultMode !== 'us' && (
+              <>
+                <span>·</span>
+                <span>100% Local-First Execution</span>
+              </>
+            )}
           </div>
         </div>
       </footer>

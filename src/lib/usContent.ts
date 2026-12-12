@@ -44,7 +44,7 @@ export const US_CONTENT = {
 
   // Editable "How We Grew" Reflection (DRAFT — rewrite in your own words anytime!)
   howWeGrewNote:
-    'DRAFT FOR INSPO — feel free to rewrite this in your own words! It’s wild to look back and realise we literally found each other in the comment section of a La La Land review when we were both wishing we had our own person. Four days later you put me onto Before Sunrise, then came the chaotic Harry Potter comment wars, the 3 AM Conjuring watch where you hid behind a teddy, and finally watching La La Land together nine months after the review that started everything.',
+    "hi naadia! it's so wild to see how far we've come since we first met on letterboxd, so i thought why not make a kutty archive scrapbook thingy to see everything we've done together, all the films we've seen tgt or recommended to each other, etc etc. from u putting me onto the before trilogy to us watching conjuring and finally la la land together, to sharing game of thrones togehter, we've come a long way!",
 
   // Chapter I: The First Comment (Real verbatim thread — Feb 5 to Feb 12, 2025)
   firstCommentIntro:
@@ -63,12 +63,7 @@ export const US_CONTENT = {
       label: 'The very first comment',
       text: 'omg this is probably the cutest review i’ve EVER READDD!! la la land is genuinely one of those movies where you can escape and forget all of your worries. and you’re SO RIGHT, can’t imagine having a chellakutty that doesn’t know this film, like this film honestly just changes your life after you watch it and it becomes a part of you. to love this film is to love a part of oneself honestly. also, love the life update, but once u mentioned u were from england i had to read everything with a british accent LOLLL. anyways, i totally get you, have true connections is such an intimate and rare thing... i’m currently in the same boat as you as i navigate through college and trying to find my own space and my own people. and AGHH IM SO PROUD OF YOUUU!! ur suchhh a cooking guru thats sooo cute to see how you’ve had such a productive day!! prioritize yourself i promise uni work can happen later 💗'
     },
-    {
-      sender: 'rath',
-      date: '2025-02-08',
-      label: 'Shooting the shot immediately',
-      text: 'NOOOO way u read the entire review 😭😭 icl i super stole the recipe off tiktok but add my insta ill acc send u it😛'
-    },
+
     {
       sender: 'rath',
       date: '2025-02-09',
@@ -103,11 +98,11 @@ export const US_CONTENT = {
       id: 'got-s1-s4',
       title: 'Game of Thrones (Seasons 1 – 4)',
       subtitle: 'Off-Letterboxd Memory · 40 Episodes Together',
-      when: 'DRAFT — e.g. 2025–2026',
-      how: 'DRAFT — e.g. Late-night calls / watch parties',
+      when: '2026 jan-feb',
+      how: 'Late-night calls / watch parties',
       badge: 'Off-Letterboxd Memory 🐉',
-      note: 'DRAFT FOR INSPO — Letterboxd doesn’t let us log TV seasons, so this card lives right here beside La La Land and The Conjuring. Watching the first four seasons of Game of Thrones together (peak television!) became our favourite ritual — reacting to every plot twist, yelling over Tyrion and Oberyn, and refusing to let each other press next episode alone.',
-      favoriteMoment: 'DRAFT — Add your favourite shared moment or reaction from S1–S4 here!'
+      note: 'Letterboxd doesn’t let us log TV seasons, so this card lives right here beside La La Land and The Conjuring. Watching the first four seasons of Game of Thrones together (peak television!) became my favourite ritual. slepeing on call on monday then spending alll of tuesday reacting to every plot twist, yelling over Tyrion and Oberyn, CRYING over the red wedding, till it all came to an end when b*dri came into the picture kmt (IM JOKING IM JOKING IM JOKIG LMFAOAOAOAO KOVA PADAAATHA KUTTYYY)',
+      favoriteMoment: 'valar morghulis! a man is hopelessly in love with his pondaati'
     }
   ] as OffLetterboxdMemory[],
 
@@ -206,6 +201,6 @@ export const US_CONTENT = {
   // Closing Love Note Footer (DRAFT — rewrite in your own words anytime!)
   closingNoteTitle: 'to my pondaati, always',
   closingNoteBody:
-    'DRAFT FOR INSPO — thank you for reading my way-too-long reviews, for calling me out when I’m being dramatic, for putting me onto Highway and Before Sunrise, and for turning a random La La Land comment section into my favourite story of all time. Here’s to a hundred more shared watchlist nights, bad horror movies behind teddy bears, and growing together — one film at a time.',
+    "naadia, thank you. thank you for reading all my overly long reviews, always being so excited when i post, for putting me onto highway n the before trilogy, and for turning a la la land comment section into my favourite love story of all time. here's to many more movies together, finally meeting in the uk, and making our first movie together too! (i mean vlogs but we can make some other types of movies too ouuuuu shiiii no jokey jokey)",
   closingSignature: 'yours, rathu 🤍'
 };

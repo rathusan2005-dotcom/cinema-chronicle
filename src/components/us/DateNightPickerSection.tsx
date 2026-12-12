@@ -54,7 +54,7 @@ export const DateNightPickerSection: React.FC<DateNightPickerSectionProps> = ({
           <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
             VII · Date-Night Picker — What Are We Watching Tonight?
           </p>
-          <h3 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+          <h3 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
             Spin Tonight’s Double Feature
           </h3>
           <p className="text-xs sm:text-sm text-pink-200/75 mt-1 max-w-2xl">
@@ -107,7 +107,7 @@ export const DateNightPickerSection: React.FC<DateNightPickerSectionProps> = ({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="font-editorial text-lg text-pink-50">{p.title}</span>
+              <span className="font-semibold tracking-tight text-lg text-pink-50">{p.title}</span>
               <span className="text-base">{p.emoji}</span>
             </div>
             <p className="font-tabular text-[11px] text-pink-200/65 mt-0.5">{p.sub}</p>
@@ -196,7 +196,7 @@ export const DateNightPickerSection: React.FC<DateNightPickerSectionProps> = ({
                   <span className="font-tabular text-[10px] uppercase tracking-widest text-pink-400">
                     {idx === 0 ? 'Feature 01 · Main Event' : 'Feature 02 · Late-Night Encore'}
                   </span>
-                  <h4 className="font-editorial text-2xl text-pink-50 mt-0.5">
+                  <h4 className="font-semibold tracking-tight text-2xl text-pink-50 mt-0.5">
                     {f.title}{' '}
                     <span className="font-tabular text-xs text-pink-200/50">({f.year})</span>
                   </h4>
@@ -242,7 +242,7 @@ export const DateNightPickerSection: React.FC<DateNightPickerSectionProps> = ({
               className="p-3.5 rounded-2xl bg-black/45 border border-pink-400/15 hover:border-pink-400/35 transition-all flex flex-col justify-between gap-2"
             >
               <div>
-                <h5 className="font-editorial text-base text-pink-50 leading-snug">{f.title}</h5>
+                <h5 className="font-semibold tracking-tight text-base text-pink-50 leading-snug">{f.title}</h5>
                 <p className="font-tabular text-[10px] text-pink-200/55 mt-0.5">
                   {f.year} · {f.language}
                 </p>

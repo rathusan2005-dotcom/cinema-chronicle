@@ -59,7 +59,7 @@ export const SplitCardsSection: React.FC<SplitCardsSectionProps> = ({
           <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
             VI · Split Cards — His vs. Hers Side-by-Side
           </p>
-          <h3 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+          <h3 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
             Same Movie, Two Hearts (Unfiltered)
           </h3>
           <p className="text-xs sm:text-sm text-pink-200/75 mt-1 max-w-2xl">
@@ -148,7 +148,7 @@ export const SplitCardsSection: React.FC<SplitCardsSectionProps> = ({
                       )}
                     </div>
 
-                    <h4 className="font-editorial text-xl text-pink-50 leading-snug">
+                    <h4 className="font-semibold tracking-tight text-xl text-pink-50 leading-snug">
                       {film.title}{' '}
                       <span className="font-tabular text-xs text-pink-200/50">({film.year})</span>
                     </h4>

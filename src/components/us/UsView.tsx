@@ -29,7 +29,47 @@ export const UsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 sm:space-y-14 relative">
+    <div className="space-y-10 sm:space-y-14 relative font-sans">
+      {/* Full-Canvas Two-Tone Pink Ambient Bleed + Floating Hearts Behind Panels */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div
+          className="us-petal-glow absolute -top-24 -left-24 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-25"
+          style={{
+            background: 'radial-gradient(circle, #f472b6 0%, #fbcfe8 35%, transparent 72%)'
+          }}
+        />
+        <div
+          className="us-petal-glow-alt absolute top-1/3 -right-28 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-20"
+          style={{
+            background: 'radial-gradient(circle, #fbcfe8 0%, #f472b6 45%, transparent 72%)'
+          }}
+        />
+        <div
+          className="us-petal-glow absolute -bottom-24 left-1/4 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-20"
+          style={{
+            background: 'radial-gradient(circle, #f9a8d4 0%, #db2777 45%, transparent 72%)'
+          }}
+        />
+
+        {[
+          { left: '8%', top: '18%', delay: '0s', size: 'text-base', color: 'text-pink-300' },
+          { left: '88%', top: '14%', delay: '2.5s', size: 'text-lg', color: 'text-pink-200' },
+          { left: '16%', top: '52%', delay: '5s', size: 'text-sm', color: 'text-pink-400' },
+          { left: '78%', top: '46%', delay: '1.8s', size: 'text-xl', color: 'text-pink-200' },
+          { left: '28%', top: '78%', delay: '4.2s', size: 'text-base', color: 'text-pink-300' },
+          { left: '92%', top: '74%', delay: '6.5s', size: 'text-sm', color: 'text-pink-200' },
+          { left: '54%', top: '28%', delay: '3.4s', size: 'text-xs', color: 'text-pink-300' }
+        ].map((h, i) => (
+          <span
+            key={i}
+            className={`us-floating-heart absolute select-none ${h.size} ${h.color}`}
+            style={{ left: h.left, top: h.top, animationDelay: h.delay }}
+          >
+            ♡
+          </span>
+        ))}
+      </div>
+
       {/* Sticky Chapter Quick-Jump Bar (Replaces Bottom Dock in Us Mode) */}
       <div className="sticky top-[58px] sm:top-[61px] z-20 -mx-3 px-3 sm:mx-0 sm:px-0 py-2.5 bg-[#050204]/92 backdrop-blur-md border-b border-pink-400/15">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
@@ -57,36 +97,22 @@ export const UsView: React.FC = () => {
       </div>
 
       {/* ==================== HERO: Us <3 LOVE LETTER ==================== */}
-      <section className="us-plate rounded-3xl p-6 sm:p-12 relative overflow-hidden border border-pink-400/30 text-center space-y-6">
-        {/* Drifting CSS-only Rose-Petal Ambient Glows */}
-        <div
-          className="us-petal-glow absolute -top-28 -left-24 w-96 h-96 rounded-full blur-3xl pointer-events-none"
-          style={{
-            background: 'radial-gradient(circle, #f472b6 0%, #be185d 45%, transparent 72%)'
-          }}
-        />
-        <div
-          className="us-petal-glow-alt absolute -bottom-28 -right-24 w-96 h-96 rounded-full blur-3xl pointer-events-none"
-          style={{
-            background: 'radial-gradient(circle, #fb7185 0%, #9d174d 45%, transparent 72%)'
-          }}
-        />
-
+      <section className="us-plate rounded-3xl p-6 sm:p-12 relative overflow-hidden border border-pink-300/30 text-center space-y-6 z-10">
         <div className="relative z-10 max-w-3xl mx-auto space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-500/15 border border-pink-400/35 text-pink-300 font-tabular text-[11px] uppercase tracking-[0.2em]">
-            <Heart className="w-3.5 h-3.5 fill-pink-400 text-pink-400 us-heartbeat" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-400/15 border border-pink-200/35 text-pink-200 font-tabular text-[11px] uppercase tracking-[0.2em]">
+            <Heart className="w-3.5 h-3.5 fill-pink-300 text-pink-300 us-heartbeat" />
             <span>@rathhh 🐅 &amp; @naadia_777 ✨ · Secret Vault Unlocked</span>
           </div>
 
-          <h1 className="font-editorial text-5xl sm:text-7xl font-normal text-pink-50 tracking-tight">
+          <h1 className="text-5xl sm:text-7xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-pink-300 to-pink-400">
             {US_CONTENT.heroTitle}
           </h1>
 
-          <p className="font-editorial italic text-lg sm:text-2xl text-pink-200/95 leading-relaxed">
+          <p className="text-lg sm:text-2xl font-medium text-pink-100/95 leading-relaxed">
             "{US_CONTENT.heroSubtitle}"
           </p>
 
-          <p className="text-xs sm:text-sm text-pink-200/75 leading-relaxed max-w-2xl mx-auto pt-1">
+          <p className="text-xs sm:text-sm text-pink-100/75 leading-relaxed max-w-2xl mx-auto pt-1">
             {US_CONTENT.howWeGrewNote}
           </p>
 
@@ -124,7 +150,7 @@ export const UsView: React.FC = () => {
             <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
               I · The First Comment — 05 Feb → 12 Feb 2025
             </p>
-            <h2 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
               Where a La La Land Review Turned Into Us
             </h2>
             <p className="text-xs sm:text-sm text-pink-200/75 mt-1 max-w-2xl">
@@ -148,7 +174,7 @@ export const UsView: React.FC = () => {
             <span>{US_CONTENT.firstReviewExcerpt.film}</span>
             <span>{US_CONTENT.firstReviewExcerpt.date}</span>
           </div>
-          <p className="font-editorial italic text-sm sm:text-base text-pink-50/95 leading-relaxed">
+          <p className="font-medium text-sm sm:text-base text-pink-50/95 leading-relaxed">
             "{US_CONTENT.firstReviewExcerpt.excerpt}"
           </p>
         </div>
@@ -191,7 +217,7 @@ export const UsView: React.FC = () => {
             <span className="font-tabular text-[10px] uppercase tracking-widest text-pink-300">
               {US_CONTENT.firstCommentPayoff.date}
             </span>
-            <h4 className="font-editorial text-xl text-pink-50">
+            <h4 className="font-semibold tracking-tight text-xl text-pink-50">
               {US_CONTENT.firstCommentPayoff.title}
             </h4>
             <p className="text-xs sm:text-sm text-pink-200/85 max-w-2xl">
@@ -211,7 +237,7 @@ export const UsView: React.FC = () => {
           <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
             II · Shared Nights — Watched Together in Real Time
           </p>
-          <h2 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+          <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
             Movie Nights &amp; Our Off-Letterboxd Ritual
           </h2>
           <p className="text-xs sm:text-sm text-pink-200/75 mt-1 max-w-2xl">
@@ -240,7 +266,7 @@ export const UsView: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-editorial text-2xl text-pink-50">
+                    <h3 className="font-semibold tracking-tight text-2xl text-pink-50">
                       {night.title}{' '}
                       <span className="font-tabular text-xs text-pink-200/50">({night.year})</span>
                     </h3>
@@ -287,7 +313,7 @@ export const UsView: React.FC = () => {
                 </div>
 
                 <div>
-                  <h3 className="font-editorial text-2xl text-pink-50">{mem.title}</h3>
+                  <h3 className="font-semibold tracking-tight text-2xl text-pink-50">{mem.title}</h3>
                   <p className="text-xs text-pink-200/70">
                     {mem.subtitle} · {mem.when}
                   </p>
@@ -319,7 +345,7 @@ export const UsView: React.FC = () => {
           <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
             III · Love-Letter Recs — The "nadu !" Shelf
           </p>
-          <h2 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+          <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
             "nadu kutty you never miss w your movie recs"
           </h2>
           <p className="text-xs sm:text-sm text-pink-200/75 mt-1 max-w-2xl">
@@ -345,7 +371,7 @@ export const UsView: React.FC = () => {
                     <span className="text-pink-200/55">{rLog?.watchedDate}</span>
                   </div>
 
-                  <h4 className="font-editorial text-xl text-pink-50">
+                  <h4 className="font-semibold tracking-tight text-xl text-pink-50">
                     {rec.title}{' '}
                     <span className="font-tabular text-xs text-pink-200/50">({rec.year})</span>
                   </h4>
@@ -386,7 +412,7 @@ export const UsView: React.FC = () => {
             <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
               IV · Parallel Canon &amp; Taste Sync
             </p>
-            <h2 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
               Two Archives, One Heartbeat
             </h2>
           </div>
@@ -398,13 +424,13 @@ export const UsView: React.FC = () => {
             <span className="font-tabular text-[10px] uppercase tracking-widest text-pink-300">
               Across {us.coRatedCount} Co-Rated Films
             </span>
-            <p className="font-editorial text-5xl sm:text-6xl text-pink-50 mt-1">
+            <p className="font-semibold tracking-tight text-5xl sm:text-6xl text-pink-50 mt-1">
               {us.syncPct}% <span className="italic text-pink-300 text-3xl">in sync</span>
             </p>
           </div>
 
           <div className="lg:col-span-8 space-y-2.5">
-            <p className="font-editorial italic text-base sm:text-lg text-pink-100">
+            <p className="font-medium text-base sm:text-lg text-pink-100">
               "{us.syncCaption}"
             </p>
             <div className="flex flex-wrap items-center gap-3 font-tabular text-xs text-pink-200/80">
@@ -441,7 +467,7 @@ export const UsView: React.FC = () => {
                   <span>PARALLEL CANON</span>
                   <span>5.0★ / 5.0★</span>
                 </div>
-                <h4 className="font-editorial text-xl text-pink-50">{f.title}</h4>
+                <h4 className="font-semibold tracking-tight text-xl text-pink-50">{f.title}</h4>
                 <p className="text-xs text-pink-200/65">
                   {f.director} · {f.year}
                 </p>
@@ -480,7 +506,7 @@ export const UsView: React.FC = () => {
                 </div>
                 {us.sameDayWatches.map((f) => (
                   <div key={f.key} className="space-y-1">
-                    <h5 className="font-editorial text-xl text-pink-50">
+                    <h5 className="font-semibold tracking-tight text-xl text-pink-50">
                       {f.title} ({f.year})
                     </h5>
                     <p className="font-tabular text-[11px] text-pink-300">
@@ -504,7 +530,7 @@ export const UsView: React.FC = () => {
             <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-pink-400 mb-1.5">
               V · Letters in the Margins — Real Boxd Comment Exchanges
             </p>
-            <h2 className="font-editorial text-2xl sm:text-4xl text-pink-50 tracking-tight">
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-4xl text-pink-50 tracking-tight">
               From "RATH riddle" to "i love you endlessly da"
             </h2>
             <p className="text-xs sm:text-sm text-pink-200/75 mt-1 max-w-2xl">
@@ -615,15 +641,15 @@ export const UsView: React.FC = () => {
       />
 
       {/* ==================== CLOSING SIGNED LOVE NOTE ==================== */}
-      <section className="us-plate rounded-3xl p-8 sm:p-12 text-center space-y-4 border border-pink-400/30 relative overflow-hidden">
-        <Heart className="w-6 h-6 text-pink-400 fill-pink-400/80 mx-auto us-heartbeat" />
-        <h3 className="font-editorial italic text-2xl sm:text-3xl text-pink-50">
+      <section className="us-plate rounded-3xl p-8 sm:p-12 text-center space-y-4 border border-pink-300/30 relative overflow-hidden z-10">
+        <Heart className="w-6 h-6 text-pink-300 fill-pink-300/80 mx-auto us-heartbeat" />
+        <h3 className="text-2xl sm:text-3xl font-semibold text-pink-100">
           {US_CONTENT.closingNoteTitle}
         </h3>
-        <p className="text-xs sm:text-sm text-pink-200/85 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-pink-100/85 max-w-2xl mx-auto leading-relaxed">
           {US_CONTENT.closingNoteBody}
         </p>
-        <p className="font-editorial italic text-lg text-pink-300 pt-2">
+        <p className="text-lg font-medium text-pink-200 pt-2">
           {US_CONTENT.closingSignature}
         </p>
       </section>
