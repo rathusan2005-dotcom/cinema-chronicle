@@ -1,6 +1,20 @@
 import Papa from 'papaparse';
 import { FilmRecord } from '../types';
 import { FILM_METADATA_MAP } from './letterboxdArchive';
+import { NAADIA_METADATA_MAP } from './naadiaMetadata';
+
+const COMBINED_METADATA_MAP: Record<string, [string, string, string, number]> = {
+  ...FILM_METADATA_MAP,
+  ...NAADIA_METADATA_MAP
+};
+
+function lookupFilmMeta(title: string, year: number): [string, string, string, number] {
+  return (
+    COMBINED_METADATA_MAP[`${title}::${year}`] ||
+    COMBINED_METADATA_MAP[title] ||
+    ['Independent / Auteur', 'English', 'Prestige Crime, Sci-Fi & Thrillers', 120]
+  );
+}
 
 function getDecade(year: number): string {
   if (year >= 2020) return '2020s';
@@ -115,7 +129,7 @@ export async function parseLetterboxdFiles(files: FileList | File[]): Promise<Fi
 
     const watchedDate = (d['Watched Date'] || (revRow && revRow['Watched Date']) || d.Date || '2024-01-01').trim();
     const loggedDate = (d.Date || watchedDate).trim();
-    const meta = FILM_METADATA_MAP[title] || ['Independent / Auteur', 'English', 'Prestige Crime, Sci-Fi & Thrillers', 120];
+    const meta = lookupFilmMeta(title, yr);
 
     records.push({
       id: `upload-diary-${idx + 1}`,
@@ -161,7 +175,7 @@ export async function parseLetterboxdFiles(files: FileList | File[]): Promise<Fi
       .filter(Boolean);
     const watchedDate = (r['Watched Date'] || r.Date || '2024-01-01').trim();
     const loggedDate = (r.Date || watchedDate).trim();
-    const meta = FILM_METADATA_MAP[title] || ['Independent / Auteur', 'English', 'Prestige Crime, Sci-Fi & Thrillers', 120];
+    const meta = lookupFilmMeta(title, yr);
 
     records.push({
       id: `upload-rev-${idx + 1}`,
@@ -196,7 +210,7 @@ export async function parseLetterboxdFiles(files: FileList | File[]): Promise<Fi
     if (!title || loggedFilmKeys.has(fKey)) return;
     const watchedDate = (w.Date || '2022-01-01').trim();
     const rating = ratingsMap.get(fKey) ?? null;
-    const meta = FILM_METADATA_MAP[title] || ['Independent / Auteur', 'English', 'Prestige Crime, Sci-Fi & Thrillers', 120];
+    const meta = lookupFilmMeta(title, yr);
 
     records.push({
       id: `upload-cat-${idx + 1}`,

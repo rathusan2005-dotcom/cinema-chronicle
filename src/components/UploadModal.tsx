@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FilmRecord } from '../types';
+import { FilmRecord, ArchiveProfileBundle } from '../types';
 import { parseLetterboxdFiles } from '../lib/parser';
 import { Upload, X, FileSpreadsheet, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -7,12 +7,14 @@ interface UploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onDataLoaded: (records: FilmRecord[], filename: string) => void;
+  archiveBundle: ArchiveProfileBundle;
 }
 
 export const UploadModal: React.FC<UploadModalProps> = ({
   isOpen,
   onClose,
-  onDataLoaded
+  onDataLoaded,
+  archiveBundle
 }) => {
   const [isParsing, setIsParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +62,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({
               Import Letterboxd Export CSVs
             </h3>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
-              Your personal archive (@rathhh) is already pre-loaded! Drop fresh <code className="text-[#d4a359]">diary.csv</code>, <code className="text-[#d4a359]">reviews.csv</code>, <code className="text-[#d4a359]">ratings.csv</code>, or <code className="text-[#d4a359]">watched.csv</code> files here anytime to update your local IndexedDB vault.
+              {archiveBundle.displayName}’s archive (@{archiveBundle.profile.username}) is already pre-loaded! Drop fresh <code className="text-[#d4a359]">diary.csv</code>, <code className="text-[#d4a359]">reviews.csv</code>, <code className="text-[#d4a359]">ratings.csv</code>, or <code className="text-[#d4a359]">watched.csv</code> files here anytime to update this local IndexedDB vault.
             </p>
           </div>
           <button

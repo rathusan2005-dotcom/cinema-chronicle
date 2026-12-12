@@ -11,7 +11,7 @@ import {
   Film,
   Heart
 } from 'lucide-react';
-import { ArchiveStats } from '../types';
+import { ArchiveStats, ArchiveProfileBundle, ProfileId } from '../types';
 
 interface NavbarProps {
   activeTab: string;
@@ -19,6 +19,9 @@ interface NavbarProps {
   theme: 'oled' | 'criterion';
   setTheme: (theme: 'oled' | 'criterion') => void;
   stats: ArchiveStats;
+  activeProfileId: ProfileId;
+  onSwitchProfile: (id: ProfileId) => void;
+  archiveBundle: ArchiveProfileBundle;
   isCustomData: boolean;
   onOpenUpload: () => void;
   onResetData: () => void;
@@ -30,6 +33,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   theme,
   setTheme,
   stats,
+  activeProfileId,
+  onSwitchProfile,
+  archiveBundle,
   isCustomData,
   onOpenUpload,
   onResetData
@@ -54,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Cinema Chronicle
               </h1>
               <span className="font-tabular text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
-                @rathhh · 2021–2026
+                @{archiveBundle.profile.username} · {archiveBundle.yearRangeLabel}
               </span>
               <span
                 id="header-beta-badge"
@@ -101,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Instrument-Style Editorial Breadcrumb Capsule */}
             <div className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-[var(--border-specular)] font-tabular text-[11px] shadow-sm">
-              <span className="text-[var(--text-muted)] font-medium">@rathhh 🐅</span>
+              <span className="text-[var(--text-muted)] font-medium">{archiveBundle.handleBadge}</span>
               <span className="text-white/20">›</span>
               <span className="text-[var(--text-secondary)]">{stats.totalBoxdFilms} Films</span>
               <span className="text-white/20">›</span>
@@ -112,8 +118,40 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Right: Dual Surface Mode Switcher & CSV Ingest */}
+          {/* Right: Archive Profile Switcher, Dual Surface Mode & CSV Ingest */}
           <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5 flex-wrap">
+            {/* Dual-Archive Liquid Glass Profile Switcher */}
+            <div
+              className="flex items-center p-0.5 rounded-full bg-white/[0.04] border border-[var(--border-specular)] shadow-sm"
+              role="group"
+              aria-label="Active Letterboxd archive"
+            >
+              <button
+                onClick={() => onSwitchProfile('rath')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                  activeProfileId === 'rath'
+                    ? 'bg-[#d4a359]/22 text-[#f4f0ea] border border-[#d4a359]/40 shadow-sm'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] border border-transparent'
+                }`}
+                title="View Rath's Archive (@rathhh)"
+              >
+                <span>Rath</span>
+                <span className="text-[10px]">🐅</span>
+              </button>
+              <button
+                onClick={() => onSwitchProfile('naadia')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                  activeProfileId === 'naadia'
+                    ? 'bg-[#e87a90]/22 text-[#f4f0ea] border border-[#e87a90]/40 shadow-sm'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] border border-transparent'
+                }`}
+                title="View Naadia's Archive (@naadia_777)"
+              >
+                <span>Naadia</span>
+                <span className="text-[10px]">✨</span>
+              </button>
+            </div>
+
             {/* Dual Surface Mode Switcher: OLED Screening Room vs 35mm Criterion Archive */}
             <div
               className="flex items-center p-0.5 rounded-full bg-white/[0.03] border border-[var(--border-hairline)]"
@@ -169,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile / Tablet Instrument-Style Editorial Breadcrumb Strip */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2 pt-0.5 flex xl:hidden items-center justify-between text-[11px] font-tabular border-t border-[var(--border-hairline)]/50 mt-1">
           <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
-            <span className="text-[var(--text-secondary)] font-medium">@rathhh 🐅</span>
+            <span className="text-[var(--text-secondary)] font-medium">{archiveBundle.handleBadge}</span>
             <span className="text-white/20">›</span>
             <span>{stats.totalBoxdFilms} Films</span>
             <span className="text-white/20">›</span>

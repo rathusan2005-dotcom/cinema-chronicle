@@ -7,7 +7,7 @@
 - [x] **Clean Build Verification**: Ensure zero-error Vite build pipeline (`npm run build`).
 
 ## 📥 Phase 2: Letterboxd Parser & Local Ingestion Engine (v0.2.0 BETA)
-- [x] **Raw Letterboxd Export Migration**: Moved Rath's complete Letterboxd archive into `data/letterboxd/`.
+- [x] **Raw Letterboxd Export Migration**: Organized Rath's archive into `data/rath/` and Naadia's archive into `data/naadia/`.
 - [x] **Letterboxd Multi-File CSV Parser**: Reconciles `diary.csv` (480 logs), `reviews.csv` (287 essays), `ratings.csv` (430 ratings), `watched.csv` (477 films), `likes/films.csv` (133 ❤️), `lists/*.csv` (5 personal lists), `comments.csv` (754 comments), and `watchlist.csv` (233 films).
 - [x] **100% Film Metadata Enrichment**: Mapped all 477 watched films with exact Director, Language, Cinema Movement, and Runtime.
 - [x] **Client-Side IndexedDB Storage**: Persists custom records, theme preference, and 2026 retrospective liner notes locally.
@@ -28,3 +28,9 @@
 - [x] **Instrument Editorial Breadcrumb Capsules**: Analog Criterion/gallery masthead capsules tracking active navigation across desktop and mobile.
 - [x] **Universe Mobile Dock & Tactile Touch**: Spring-press navigation dock with safe-area spacing and iOS 44px ergonomic targets for iPhone 16 Pro.
 - [ ] **Poster Artwork / Visual Stills Integration**: Optional client-side TMDB/Letterboxd poster artwork fetcher or custom still cards.
+
+## 💞 Phase 5: Dual-Archive Architecture & Partner Mode (v1.0.0 BETA)
+- [x] **Dual-Profile Archive Engine (`ArchiveProfileBundle`)**: Pre-baked Naadia's (`@naadia_777`) complete archive (723 films, 345 diary logs, 170 reviews, 2,487 watchlist, `Mani Ratnam Ranked`) with 100% verified metadata enrichment and year-qualified remake disambiguation.
+- [x] **Liquid-Glass Profile Switcher & Deep Links**: 1-tap `Rath 🐅` | `Naadia ✨` header switcher with `localStorage` + `?profile=naadia` URL support and per-profile IndexedDB persistence.
+- [x] **Handcrafted Partner Autobiography & Exhibits**: Naadia's 4 diary eras, Top 4 Patron Saints, *Bones and All* Crown Odyssey, Reflective Journal Anthology + `Mani Ratnam Ranked` showcase, 6 Vulnerability Milestones, 12 Director Dossiers, 8 Series/Universe Arcs, and Companion/Marathon Velocity Lens.
+- [ ] **"Us / Double Feature" Comparison Mode**: Shared Canon overlap, Taste Compatibility score, Soulmate 5★s vs. Spicy Disagreements (side-by-side reviews), Blindspot Exchange, and Shared Watchlist Date-Night Picker.

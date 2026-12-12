@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { FilmRecord } from './types';
-import { getPreloadedFilmRecords } from './lib/letterboxdArchive';
+import { FilmRecord, ProfileId } from './types';
+import { getProfileBundle } from './lib/profiles';
 import { computeArchiveStats } from './lib/analytics';
 import { Navbar } from './components/Navbar';
 import { EraStreamgraph } from './components/EraStreamgraph';
@@ -9,10 +9,21 @@ import { DiscoverySpikes } from './components/DiscoverySpikes';
 import { RewatchSanctuary } from './components/RewatchSanctuary';
 import { GranularTimeline } from './components/GranularTimeline';
 import { UploadModal } from './components/UploadModal';
-import { loadArchiveFromDB, saveArchiveToDB, clearArchiveFromDB } from './lib/storage';
+import {
+  loadArchiveFromDB,
+  saveArchiveToDB,
+  clearArchiveFromDB,
+  loadActiveProfileId,
+  saveActiveProfileId
+} from './lib/storage';
 
 export function App() {
-  const [records, setRecords] = useState<FilmRecord[]>(() => getPreloadedFilmRecords());
+  const [activeProfileId, setActiveProfileId] = useState<ProfileId>(() => loadActiveProfileId());
+  const archiveBundle = useMemo(() => getProfileBundle(activeProfileId), [activeProfileId]);
+
+  const [records, setRecords] = useState<FilmRecord[]>(() =>
+    getProfileBundle(loadActiveProfileId()).records
+  );
   const [isCustomData, setIsCustomData] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>('river');
   const [theme, setTheme] = useState<'oled' | 'criterion'>(() => {
@@ -26,10 +37,14 @@ export function App() {
   const [isUploadOpen, setIsUploadOpen] = useState<boolean>(false);
   const [reviewJumpTitle, setReviewJumpTitle] = useState<string | null>(null);
 
-  // Restore persisted IndexedDB archive on launch
+  // Sync active archive records & check per-profile IndexedDB override on profile switch
   useEffect(() => {
     let isMounted = true;
-    loadArchiveFromDB().then((saved) => {
+    saveActiveProfileId(activeProfileId);
+    setRecords(archiveBundle.records);
+    setIsCustomData(false);
+
+    loadArchiveFromDB(activeProfileId).then((saved) => {
       if (isMounted && saved && saved.records.length > 0) {
         setRecords(saved.records);
         setIsCustomData(true);
@@ -38,7 +53,7 @@ export function App() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [activeProfileId, archiveBundle]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -51,16 +66,23 @@ export function App() {
     return computeArchiveStats(records);
   }, [records]);
 
+  const handleSwitchProfile = (nextId: ProfileId) => {
+    if (nextId === activeProfileId) return;
+    setReviewJumpTitle(null);
+    setActiveProfileId(nextId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleCustomDataLoaded = (newRecords: FilmRecord[], filename: string = 'Letterboxd Export') => {
     setRecords(newRecords);
     setIsCustomData(true);
-    saveArchiveToDB(newRecords, filename);
+    saveArchiveToDB(newRecords, filename, activeProfileId);
   };
 
   const handleResetData = () => {
-    setRecords(getPreloadedFilmRecords());
+    setRecords(archiveBundle.records);
     setIsCustomData(false);
-    clearArchiveFromDB();
+    clearArchiveFromDB(activeProfileId);
   };
 
   const handleJumpToFilmReview = (filmTitle: string) => {
@@ -78,6 +100,9 @@ export function App() {
         theme={theme}
         setTheme={setTheme}
         stats={stats}
+        activeProfileId={activeProfileId}
+        onSwitchProfile={handleSwitchProfile}
+        archiveBundle={archiveBundle}
         isCustomData={isCustomData}
         onOpenUpload={() => setIsUploadOpen(true)}
         onResetData={handleResetData}
@@ -87,14 +112,18 @@ export function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-36 sm:pb-40 space-y-8 sm:space-y-12">
         {activeTab === 'river' && (
           <EraStreamgraph
+            key={`river-${activeProfileId}`}
             records={records}
+            archiveBundle={archiveBundle}
             onSelectFilmReview={handleJumpToFilmReview}
           />
         )}
 
         {activeTab === 'ledger' && (
           <ReviewLedger
+            key={`ledger-${activeProfileId}`}
             records={records}
+            archiveBundle={archiveBundle}
             initialSearchTitle={reviewJumpTitle}
             onClearInitialSearch={() => setReviewJumpTitle(null)}
           />
@@ -102,21 +131,27 @@ export function App() {
 
         {activeTab === 'directors' && (
           <DiscoverySpikes
+            key={`directors-${activeProfileId}`}
             records={records}
+            archiveBundle={archiveBundle}
             onOpenReview={handleJumpToFilmReview}
           />
         )}
 
         {activeTab === 'sanctuary' && (
           <RewatchSanctuary
+            key={`sanctuary-${activeProfileId}`}
             records={records}
+            archiveBundle={archiveBundle}
             onOpenReview={handleJumpToFilmReview}
           />
         )}
 
         {activeTab === 'lens' && (
           <GranularTimeline
+            key={`lens-${activeProfileId}`}
             records={records}
+            archiveBundle={archiveBundle}
             onOpenReview={handleJumpToFilmReview}
           />
         )}
@@ -127,6 +162,7 @@ export function App() {
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
         onDataLoaded={handleCustomDataLoaded}
+        archiveBundle={archiveBundle}
       />
 
       {/* Archival Colophon Footer */}
@@ -135,14 +171,16 @@ export function App() {
           <div className="flex items-center gap-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#d4a359]" />
             <span className="font-editorial italic text-sm text-[var(--text-secondary)]">
-              Cinema Chronicle — Personal 35mm Celluloid Archive for Rath (@rathhh · eelam 🐅)
+              {archiveBundle.footerTagline}
             </span>
           </div>
 
           <div className="flex items-center gap-4 font-tabular text-[11px]">
-            <span>2021 – 2026</span>
+            <span>{archiveBundle.yearRangeLabel}</span>
             <span>·</span>
-            <span>477 Films · 287 Written Reviews</span>
+            <span>
+              {stats.totalBoxdFilms} Films · {stats.totalWrittenReviews} Written Reviews
+            </span>
             <span>·</span>
             <span>100% Local-First Execution</span>
           </div>

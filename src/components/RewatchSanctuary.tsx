@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FilmRecord, RewatchAnchor } from '../types';
+import { FilmRecord, RewatchAnchor, ArchiveProfileBundle } from '../types';
 import { computeRewatchAnchors, computeFranchiseArcs } from '../lib/analytics';
-import { PRELOADED_LISTS } from '../lib/letterboxdArchive';
 import {
   RotateCcw,
   Heart,
@@ -14,32 +13,55 @@ import {
   CheckCircle2,
   Clock,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  BookOpen
 } from 'lucide-react';
 
 interface RewatchSanctuaryProps {
   records: FilmRecord[];
+  archiveBundle: ArchiveProfileBundle;
   onOpenReview?: (filmTitle: string) => void;
 }
 
-export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onOpenReview }) => {
-  const anchors = useMemo(() => computeRewatchAnchors(records), [records]);
-  const franchiseArcs = useMemo(() => computeFranchiseArcs(records), [records]);
-
-  const laLaLandAnchor = useMemo(
-    () => anchors.find((a) => a.title === 'La La Land') || anchors[0],
-    [anchors]
+export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({
+  records,
+  archiveBundle,
+  onOpenReview
+}) => {
+  const topFourTitles = useMemo(
+    () => new Set(archiveBundle.profile.favoriteFilms.map((f) => f.title)),
+    [archiveBundle.profile.favoriteFilms]
   );
 
-  const [selectedLLLIndex, setSelectedLLLIndex] = useState<number>(
-    laLaLandAnchor ? Math.max(0, laLaLandAnchor.screenings.length - 1) : 0
+  const anchors = useMemo(
+    () =>
+      computeRewatchAnchors(records, {
+        topFourTitles,
+        psychoanalysisMap: archiveBundle.rewatchPsychoanalysis
+      }),
+    [records, topFourTitles, archiveBundle.rewatchPsychoanalysis]
   );
+  const franchiseArcs = useMemo(
+    () => computeFranchiseArcs(records, archiveBundle.id),
+    [records, archiveBundle.id]
+  );
+
+  const heroConfig = archiveBundle.sanctuaryHero;
+  const heroAnchor = useMemo(
+    () => anchors.find((a) => a.title === heroConfig.anchorTitle) || anchors[0],
+    [anchors, heroConfig.anchorTitle]
+  );
+
+  const [selectedHeroIndex, setSelectedHeroIndex] = useState<number>(
+    heroAnchor ? Math.max(0, heroAnchor.screenings.length - 1) : 0
+  );
+  const [selectedAnthologyIdx, setSelectedAnthologyIdx] = useState<number>(0);
   const [selectedAnchor, setSelectedAnchor] = useState<RewatchAnchor | null>(null);
   const [anchorFilter, setAnchorFilter] = useState<
     'all' | 'duology' | 'multi_rewatch' | 'childhood_revival' | 'comfort_tag'
   >('all');
   const [showAllComfortAnchors, setShowAllComfortAnchors] = useState<boolean>(false);
-  const [isLLLCollapsed, setIsLLLCollapsed] = useState<boolean>(false);
+  const [isHeroCollapsed, setIsHeroCollapsed] = useState<boolean>(false);
   const [expandedReviews, setExpandedReviews] = useState<Set<string>>(new Set());
 
   const toggleReviewExpand = (id: string) => {
@@ -67,11 +89,18 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
     if (anchorFilter === 'childhood_revival')
       return anchors.filter((a) => a.anchorKind === 'childhood_revival');
     return anchors.filter((a) =>
-      a.allTags.some((t) => t.includes('comfort movie') || t.includes('literally me'))
+      a.allTags.some(
+        (t) =>
+          t.includes('comfort') ||
+          t.includes('literally me') ||
+          t.includes('super cute') ||
+          t.includes('cutest') ||
+          t.includes('vulnerable men')
+      )
     );
   }, [anchors, anchorFilter]);
 
-  // Vaanu's Aftersun poem (2026-01-26) & the 'grieving' list
+  // Rath's Vaanu Memorial data OR Naadia's Curated List spotlight
   const aftersunPoemLog = useMemo(() => {
     return records.find(
       (r) =>
@@ -81,8 +110,14 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
   }, [records]);
 
   const grievingList = useMemo(() => {
-    return PRELOADED_LISTS.find((l) => l.id === 'grieving') || null;
-  }, []);
+    return archiveBundle.lists.find((l) => l.id === 'grieving') || null;
+  }, [archiveBundle.lists]);
+
+  const spotlightList = useMemo(() => {
+    if (archiveBundle.sanctuarySpotlight.kind !== 'journal_anthology') return null;
+    const id = archiveBundle.sanctuarySpotlight.curatedListId;
+    return archiveBundle.lists.find((l) => l.id === id) || archiveBundle.lists[0] || null;
+  }, [archiveBundle.lists, archiveBundle.sanctuarySpotlight]);
 
   const watchedTitleSet = useMemo(() => {
     const s = new Set<string>();
@@ -90,7 +125,7 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
     return s;
   }, [records]);
 
-  const activeLLL = laLaLandAnchor?.screenings[selectedLLLIndex] || laLaLandAnchor?.screenings[0];
+  const activeHero = heroAnchor?.screenings[selectedHeroIndex] || heroAnchor?.screenings[0];
 
   const oneGoSeries = useMemo(
     () => franchiseArcs.filter((f) => f.bingeMode === 'all_in_one_go'),
@@ -110,10 +145,10 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
             Sanctuary:
           </span>
           <button
-            onClick={() => scrollToSection('section-lalaland')}
+            onClick={() => scrollToSection('section-hero-anchor')}
             className="px-3 py-1.5 rounded-full text-xs font-medium bg-black/40 hover:bg-white/[0.08] text-[var(--text-secondary)] hover:text-white border border-[var(--border-hairline)] whitespace-nowrap transition-all"
           >
-            👑 La La Land (11x)
+            {heroConfig.pillLabel}
           </button>
           <button
             onClick={() => scrollToSection('section-comfort')}
@@ -129,18 +164,24 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
             <span>⚡ Complete Series & Universes ({franchiseArcs.length})</span>
           </button>
           <button
-            onClick={() => scrollToSection('section-vaanu')}
-            className="px-3 py-1.5 rounded-full text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 whitespace-nowrap transition-all"
+            onClick={() => scrollToSection('section-spotlight')}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+              archiveBundle.sanctuarySpotlight.kind === 'vaanu_memorial'
+                ? 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/30'
+                : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border-rose-500/30'
+            }`}
           >
-            🕊️ Vaanu Sanctuary
+            {archiveBundle.sanctuarySpotlight.kind === 'vaanu_memorial'
+              ? '🕊️ Vaanu Sanctuary'
+              : archiveBundle.sanctuarySpotlight.pillLabel}
           </button>
         </div>
       </div>
 
-      {/* 1. Hero Exhibit: The 11-Screening La La Land Odyssey (2022 - 2026) */}
-      {laLaLandAnchor && activeLLL && (
+      {/* 1. Hero Exhibit: Crown Comfort Anchor Odyssey */}
+      {heroAnchor && activeHero && (
         <section
-          id="section-lalaland"
+          id="section-hero-anchor"
           className="archive-plate rounded-3xl p-5 sm:p-8 relative overflow-hidden space-y-6 border border-[#d4a359]/30 scroll-mt-28"
         >
           <div
@@ -153,28 +194,30 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 relative z-10">
             <div>
               <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-[#d4a359] mb-1.5">
-                I · Crown Comfort Anchor — 11 Diary Logs · 23.5 Hours · 25,000+ Characters of Prose
+                {heroConfig.eyebrow}
               </p>
               <h2 className="font-editorial text-2xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
-                The 11-Chapter <span className="italic text-[#d4a359]">La La Land</span> Odyssey (2022–2026)
+                {heroConfig.headlinePrefix}
+                <span className="italic text-[#d4a359]">{heroConfig.headlineAccent}</span>
+                {heroConfig.headlineSuffix}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-3xl">
-                "update : hell nah la la land overtook it 😭😭😭" — From your first watch in Oct 2022 to the Royal Albert Hall live orchestra, buying a guitar to learn Justin Hurwitz's score, finally seeing it in a cinema in July 2025, and your New Year's Day 2026 reflection.
+                {heroConfig.subcopy}
               </p>
             </div>
 
             <div className="flex items-center gap-2 self-start lg:self-auto">
               <div className="flex items-center gap-2 font-tabular text-xs bg-black/40 px-3.5 py-2 rounded-2xl border border-[var(--border-hairline)] shrink-0">
                 <Crown className="w-3.5 h-3.5 text-[#d4a359]" />
-                <span className="hidden sm:inline">70GB SSD Print ·</span>
-                <span>Top #1 Saint</span>
+                <span className="hidden sm:inline">{heroConfig.badgeLeft}</span>
+                <span>{heroConfig.badgeRight}</span>
               </div>
               <button
-                onClick={() => setIsLLLCollapsed(!isLLLCollapsed)}
+                onClick={() => setIsHeroCollapsed(!isHeroCollapsed)}
                 className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-black/40 hover:bg-white/[0.08] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-white transition-all flex items-center gap-1 font-tabular text-xs"
-                title={isLLLCollapsed ? 'Expand 11-Chapter Odyssey' : 'Collapse Odyssey'}
+                title={isHeroCollapsed ? 'Expand Chapter Odyssey' : 'Collapse Odyssey'}
               >
-                {isLLLCollapsed ? (
+                {isHeroCollapsed ? (
                   <>
                     <ChevronDown className="w-4 h-4 text-[#d4a359]" />
                     <span className="hidden sm:inline">Expand</span>
@@ -190,34 +233,40 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
           </div>
 
           {/* Collapsible Content */}
-          {!isLLLCollapsed ? (
+          {!isHeroCollapsed ? (
             <div className="space-y-6">
-              {/* Psychoanalytical Synthesis of Rath's 11 La La Land Logs */}
+              {/* Psychoanalytical Synthesis */}
               <div className="p-4 sm:p-5 rounded-2xl bg-[#d4a359]/[0.07] border border-[#d4a359]/30 space-y-2 relative z-10">
                 <div className="flex items-center gap-2 text-[#d4a359]">
                   <Brain className="w-4 h-4 shrink-0" />
                   <span className="font-tabular text-[11px] uppercase tracking-[0.18em] font-semibold">
-                    Psychoanalytical Synthesis · What Your 11 Logs Reveal About You
+                    Psychoanalytical Synthesis · What Your {heroAnchor.screenings.length} Logs Reveal About You
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
-                  {laLaLandAnchor.psychoanalysis}
+                  {heroAnchor.psychoanalysis}
                 </p>
               </div>
 
-              {/* 11-Chapter Interactive Timeline Scrubber */}
+              {/* Interactive Timeline Scrubber */}
               <div className="space-y-3 relative z-10">
                 <span className="font-tabular text-[11px] uppercase tracking-wider text-[var(--text-muted)] block">
-                  Select any of your {laLaLandAnchor.screenings.length} diary entries to read what you wrote that night:
+                  Select any of your {heroAnchor.screenings.length} diary entries to read what you wrote that night:
                 </span>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-11 gap-2">
-                  {laLaLandAnchor.screenings.map((scr, idx) => {
-                    const isSelected = idx === selectedLLLIndex;
+                <div
+                  className={`grid gap-2 ${
+                    heroAnchor.screenings.length <= 4
+                      ? 'grid-cols-1 sm:grid-cols-3'
+                      : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-11'
+                  }`}
+                >
+                  {heroAnchor.screenings.map((scr, idx) => {
+                    const isSelected = idx === selectedHeroIndex;
                     return (
                       <button
                         key={scr.id}
-                        onClick={() => setSelectedLLLIndex(idx)}
+                        onClick={() => setSelectedHeroIndex(idx)}
                         className={`p-2.5 rounded-2xl text-left transition-all border flex flex-col justify-between ${
                           isSelected
                             ? 'bg-[#d4a359] text-black border-[#d4a359] shadow-lg scale-[1.02]'
@@ -254,23 +303,23 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
                 </div>
               </div>
 
-              {/* Active La La Land Screening Reader */}
+              {/* Active Hero Screening Reader */}
               <div className="p-4 sm:p-6 rounded-2xl bg-black/45 border border-[var(--border-hairline)] space-y-4 relative z-10">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
                   <div className="flex items-center gap-3">
                     <span className="px-3 py-1 rounded-full bg-[#d4a359]/20 text-[#d4a359] border border-[#d4a359]/40 font-tabular text-xs font-semibold">
-                      Screening #{selectedLLLIndex + 1} of {laLaLandAnchor.screenings.length}
+                      Screening #{selectedHeroIndex + 1} of {heroAnchor.screenings.length}
                     </span>
                     <span className="font-editorial text-lg sm:text-xl text-[var(--text-primary)]">
-                      {activeLLL.watchedDate}
+                      {activeHero.watchedDate}
                     </span>
-                    {activeLLL.rating && (
-                      <span className="font-tabular text-sm text-[#d4a359]">{activeLLL.rating} ★</span>
+                    {activeHero.rating && (
+                      <span className="font-tabular text-sm text-[#d4a359]">{activeHero.rating} ★</span>
                     )}
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    {activeLLL.tags.map((t) => (
+                    {activeHero.tags.map((t) => (
                       <span
                         key={t}
                         className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-[var(--border-hairline)] text-[var(--text-secondary)]"
@@ -281,14 +330,20 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
                   </div>
                 </div>
 
-                <div className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed whitespace-pre-line max-h-80 sm:max-h-96 overflow-y-auto pr-2">
-                  {activeLLL.review}
-                </div>
+                {activeHero.review ? (
+                  <div className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed whitespace-pre-line max-h-80 sm:max-h-96 overflow-y-auto pr-2">
+                    {activeHero.review}
+                  </div>
+                ) : (
+                  <p className="text-xs italic text-[var(--text-muted)]">
+                    Logged silently with {activeHero.rating || 5}★ — no written words needed that night.
+                  </p>
+                )}
               </div>
             </div>
           ) : (
             <p className="text-xs text-[var(--text-muted)] italic pt-1">
-              Odyssey collapsed to save vertical scrolling space. Tap "Expand" to inspect the 11 screenings and written logs.
+              Odyssey collapsed to save vertical scrolling space. Tap "Expand" to inspect all {heroAnchor.screenings.length} screenings and written logs.
             </p>
           )}
         </section>
@@ -407,7 +462,7 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
                       className="font-tabular text-[10px] px-2 py-0.5 rounded-md bg-black/40 border border-[var(--border-hairline)] text-[var(--text-secondary)]"
                     >
                       #{idx + 1}: {s.watchedDate}
-                      {s.isImdbBackfill ? ' (IMDb)' : ''}
+                      {s.isImdbBackfill ? ` (${archiveBundle.backfillConfig.shortBadge})` : ''}
                     </span>
                   ))}
                 </div>
@@ -591,123 +646,279 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
         </div>
       </section>
 
-      {/* 4. Sacred Memorial Exhibit: Vaanu's Poem (Aftersun, Jan 26 2026) & The "grieving" Sanctuary List */}
-      <section id="section-vaanu" className="archive-plate rounded-3xl p-5 sm:p-8 border border-sky-400/25 relative overflow-hidden space-y-6 scroll-mt-28">
-        <div
-          className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-15"
-          style={{
-            background: 'radial-gradient(circle, #38bdf8 0%, #a78bfa 50%, transparent 75%)'
-          }}
-        />
+      {/* 4. Signature Spotlight Exhibit (Vaanu Memorial for Rath / Mani Ratnam & Journal Anthology for Naadia) */}
+      {archiveBundle.sanctuarySpotlight.kind === 'vaanu_memorial' ? (
+        <section id="section-spotlight" className="archive-plate rounded-3xl p-5 sm:p-8 border border-sky-400/25 relative overflow-hidden space-y-6 scroll-mt-28">
+          <div
+            className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-15"
+            style={{
+              background: 'radial-gradient(circle, #38bdf8 0%, #a78bfa 50%, transparent 75%)'
+            }}
+          />
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 relative z-10">
-          <div>
-            <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-sky-300 mb-1.5">
-              IV · In Memoriam · Vaanu & The 2026 Healing Sanctuary
-            </p>
-            <h3 className="font-editorial text-2xl sm:text-4xl text-[var(--text-primary)]">
-              "dear vaanu, how lucky was i, to feel the pressure of your paws..."
-            </h3>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-3xl">
-              After losing Vaanu in January 2026, you curated the <span className="italic text-[#f4f0ea]">grieving ("i need to heal")</span> comfort list and logged <span className="italic text-[#f4f0ea]">Aftersun</span> on 26 Jan 2026—not with a film critique, but with an elegy for her. Even when grief and depression pulled you away from cinema before you could finish the list, this space holds her memory and those waiting films gently until you are ready.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
-          {/* Left: Vaanu's Poem from Aftersun (2026-01-26) */}
-          <div className="lg:col-span-6 p-6 rounded-2xl bg-black/50 border border-sky-400/25 flex flex-col justify-between space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-              <div>
-                <span className="font-tabular text-[10px] uppercase tracking-widest text-sky-300">
-                  Logged Under Aftersun · 26 Jan 2026 · journal 📝
-                </span>
-                <h4 className="font-editorial text-2xl text-[var(--text-primary)] mt-0.5">
-                  Elegy for Vaanu
-                </h4>
-              </div>
-              <Heart className="w-5 h-5 text-sky-300 fill-sky-300/30" />
-            </div>
-
-            <div className="font-editorial text-sm sm:text-base text-[var(--text-primary)] leading-relaxed whitespace-pre-line italic px-1">
-              {aftersunPoemLog?.review ||
-                `dear vaanu\nhow lucky was i, to feel the pressure of your paws against my skin.\nhow lucky was i, to find dependency within your independence.\n...`}
-            </div>
-
-            <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-              <span>First film watched after losing Vaanu</span>
-              <span className="font-tabular text-sky-300">Forever in the Archive 🐾</span>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 relative z-10">
+            <div>
+              <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-sky-300 mb-1.5">
+                IV · In Memoriam · Vaanu & The 2026 Healing Sanctuary
+              </p>
+              <h3 className="font-editorial text-2xl sm:text-4xl text-[var(--text-primary)]">
+                "dear vaanu, how lucky was i, to feel the pressure of your paws..."
+              </h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-3xl">
+                After losing Vaanu in January 2026, you curated the <span className="italic text-[#f4f0ea]">grieving ("i need to heal")</span> comfort list and logged <span className="italic text-[#f4f0ea]">Aftersun</span> on 26 Jan 2026—not with a film critique, but with an elegy for her. Even when grief and depression pulled you away from cinema before you could finish the list, this space holds her memory and those waiting films gently until you are ready.
+              </p>
             </div>
           </div>
 
-          {/* Right: The "grieving" ("i need to heal") List — Watched vs Waiting */}
-          {grievingList && (
-            <div className="lg:col-span-6 p-6 rounded-2xl bg-black/40 border border-[var(--border-hairline)] flex flex-col justify-between space-y-4">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-tabular text-[10px] uppercase tracking-widest text-[#d4a359]">
-                    Curated List · {grievingList.items.length} Films for Healing
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+            {/* Left: Vaanu's Poem from Aftersun (2026-01-26) */}
+            <div className="lg:col-span-6 p-6 rounded-2xl bg-black/50 border border-sky-400/25 flex flex-col justify-between space-y-4">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                <div>
+                  <span className="font-tabular text-[10px] uppercase tracking-widest text-sky-300">
+                    Logged Under Aftersun · 26 Jan 2026 · journal 📝
                   </span>
-                  <span className="font-tabular text-xs text-[var(--text-secondary)]">
-                    {
-                      grievingList.items.filter((i) =>
-                        watchedTitleSet.has(i.title.toLowerCase())
-                      ).length
-                    }{' '}
-                    watched ·{' '}
-                    {
-                      grievingList.items.filter(
-                        (i) => !watchedTitleSet.has(i.title.toLowerCase())
-                      ).length
-                    }{' '}
-                    waiting patiently
-                  </span>
+                  <h4 className="font-editorial text-2xl text-[var(--text-primary)] mt-0.5">
+                    Elegy for Vaanu
+                  </h4>
                 </div>
-                <h4 className="font-editorial text-2xl text-[var(--text-primary)]">
-                  "{grievingList.name}" — <span className="italic text-sky-300">{grievingList.description}</span>
-                </h4>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  No pressure or deadlines—these are the comfort films you gathered when you needed shelter.
-                </p>
+                <Heart className="w-5 h-5 text-sky-300 fill-sky-300/30" />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {grievingList.items.map((item) => {
-                  const isWatched = watchedTitleSet.has(item.title.toLowerCase());
-                  return (
+              <div className="font-editorial text-sm sm:text-base text-[var(--text-primary)] leading-relaxed whitespace-pre-line italic px-1">
+                {aftersunPoemLog?.review ||
+                  `dear vaanu\nhow lucky was i, to feel the pressure of your paws against my skin.\nhow lucky was i, to find dependency within your independence.\n...`}
+              </div>
+
+              <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <span>First film watched after losing Vaanu</span>
+                <span className="font-tabular text-sky-300">Forever in the Archive 🐾</span>
+              </div>
+            </div>
+
+            {/* Right: The "grieving" ("i need to heal") List — Watched vs Waiting */}
+            {grievingList && (
+              <div className="lg:col-span-6 p-6 rounded-2xl bg-black/40 border border-[var(--border-hairline)] flex flex-col justify-between space-y-4">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-tabular text-[10px] uppercase tracking-widest text-[#d4a359]">
+                      Curated List · {grievingList.items.length} Films for Healing
+                    </span>
+                    <span className="font-tabular text-xs text-[var(--text-secondary)]">
+                      {
+                        grievingList.items.filter((i) =>
+                          watchedTitleSet.has(i.title.toLowerCase())
+                        ).length
+                      }{' '}
+                      watched ·{' '}
+                      {
+                        grievingList.items.filter(
+                          (i) => !watchedTitleSet.has(i.title.toLowerCase())
+                        ).length
+                      }{' '}
+                      waiting patiently
+                    </span>
+                  </div>
+                  <h4 className="font-editorial text-2xl text-[var(--text-primary)]">
+                    "{grievingList.name}" — <span className="italic text-sky-300">{grievingList.description}</span>
+                  </h4>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    No pressure or deadlines—these are the comfort films you gathered when you needed shelter.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {grievingList.items.map((item) => {
+                    const isWatched = watchedTitleSet.has(item.title.toLowerCase());
+                    return (
+                      <div
+                        key={`${item.position}-${item.title}`}
+                        onClick={() => isWatched && onOpenReview && onOpenReview(item.title)}
+                        className={`p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${
+                          isWatched
+                            ? 'bg-sky-500/10 border-sky-400/30 cursor-pointer hover:border-sky-300'
+                            : 'bg-black/35 border-[var(--border-hairline)] opacity-80'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="font-editorial text-base text-[var(--text-primary)] truncate">
+                            {item.title}{' '}
+                            <span className="font-tabular text-[11px] text-[var(--text-muted)]">
+                              ({item.year})
+                            </span>
+                          </p>
+                          <span className="font-tabular text-[10px] text-[var(--text-secondary)]">
+                            {isWatched ? 'Watched & Logged in Archive' : 'Unwatched · Waiting for you'}
+                          </span>
+                        </div>
+                        {isWatched ? (
+                          <CheckCircle2 className="w-4 h-4 text-sky-300 shrink-0" />
+                        ) : (
+                          <Clock className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section
+          id="section-spotlight"
+          className="archive-plate rounded-3xl p-5 sm:p-8 border border-[#e87a90]/30 relative overflow-hidden space-y-6 scroll-mt-28"
+        >
+          <div
+            className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-15"
+            style={{
+              background: 'radial-gradient(circle, #e87a90 0%, #d4a359 55%, transparent 75%)'
+            }}
+          />
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 relative z-10">
+            <div>
+              <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-[#e87a90] mb-1.5">
+                {archiveBundle.sanctuarySpotlight.eyebrow}
+              </p>
+              <h3 className="font-editorial text-2xl sm:text-4xl text-[var(--text-primary)]">
+                {archiveBundle.sanctuarySpotlight.headline}
+              </h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-3xl">
+                {archiveBundle.sanctuarySpotlight.subcopy}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+            {/* Left: Interactive Reflective Journal Anthology */}
+            {(() => {
+              const highlights = archiveBundle.sanctuarySpotlight.highlights;
+              const activeHighlight = highlights[selectedAnthologyIdx] || highlights[0];
+              return (
+                <div className="lg:col-span-6 p-6 rounded-2xl bg-black/50 border border-[#e87a90]/25 flex flex-col justify-between space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                      <div>
+                        <span className="font-tabular text-[10px] uppercase tracking-widest text-[#e87a90]">
+                          Reflective Journal Anthology · {highlights.length} Signature Essays
+                        </span>
+                        <h4 className="font-editorial text-2xl text-[var(--text-primary)] mt-0.5">
+                          Cinema as Emotional Mirror
+                        </h4>
+                      </div>
+                      <BookOpen className="w-5 h-5 text-[#e87a90]" />
+                    </div>
+
+                    {/* Essay Selector Pills */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {highlights.map((h, idx) => (
+                        <button
+                          key={h.filmTitle}
+                          onClick={() => setSelectedAnthologyIdx(idx)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border ${
+                            idx === selectedAnthologyIdx
+                              ? 'bg-[#e87a90]/25 text-[#f4f0ea] border-[#e87a90]/50'
+                              : 'bg-black/40 text-[var(--text-muted)] hover:text-[var(--text-secondary)] border-[var(--border-hairline)]'
+                          }`}
+                        >
+                          {h.filmTitle}
+                        </button>
+                      ))}
+                    </div>
+
+                    {activeHighlight && (
+                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-[var(--border-hairline)] space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="font-tabular text-[10px] uppercase tracking-wider text-[#d4a359]">
+                            {activeHighlight.themeLabel} · {activeHighlight.dateLabel}
+                          </span>
+                          <span className="font-tabular text-xs font-semibold text-[#d4a359]">
+                            {activeHighlight.ratingLabel}
+                          </span>
+                        </div>
+                        <p className="font-editorial text-sm sm:text-base text-[var(--text-primary)] leading-relaxed italic">
+                          "{activeHighlight.excerpt}"
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {activeHighlight && (
+                    <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                      <span>
+                        From {activeHighlight.filmTitle} ({activeHighlight.year})
+                      </span>
+                      <button
+                        onClick={() => onOpenReview && onOpenReview(activeHighlight.filmTitle)}
+                        className="font-tabular text-[#e87a90] hover:underline"
+                      >
+                        Read full essay in Ledger →
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Right: Curated List ("mani ratnam ranked" — All 13 Films) */}
+            {spotlightList && (
+              <div className="lg:col-span-6 p-6 rounded-2xl bg-black/40 border border-[var(--border-hairline)] flex flex-col justify-between space-y-4">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-tabular text-[10px] uppercase tracking-widest text-[#d4a359]">
+                      Curated Ranking · {spotlightList.items.length} Films
+                    </span>
+                    <span className="font-tabular text-xs text-[var(--text-secondary)]">
+                      Created {spotlightList.createdDate}
+                    </span>
+                  </div>
+                  <h4 className="font-editorial text-2xl text-[var(--text-primary)]">
+                    "{spotlightList.name}"
+                  </h4>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {spotlightList.description}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {spotlightList.items.map((item) => (
                     <div
                       key={`${item.position}-${item.title}`}
-                      onClick={() => isWatched && onOpenReview && onOpenReview(item.title)}
-                      className={`p-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${
-                        isWatched
-                          ? 'bg-sky-500/10 border-sky-400/30 cursor-pointer hover:border-sky-300'
-                          : 'bg-black/35 border-[var(--border-hairline)] opacity-80'
-                      }`}
+                      onClick={() => onOpenReview && onOpenReview(item.title)}
+                      className="p-2.5 rounded-xl border bg-[#e87a90]/[0.06] border-[#e87a90]/25 hover:border-[#d4a359]/50 cursor-pointer flex items-center justify-between gap-2 transition-all"
                     >
-                      <div className="min-w-0">
-                        <p className="font-editorial text-base text-[var(--text-primary)] truncate">
-                          {item.title}{' '}
-                          <span className="font-tabular text-[11px] text-[var(--text-muted)]">
-                            ({item.year})
-                          </span>
-                        </p>
-                        <span className="font-tabular text-[10px] text-[var(--text-secondary)]">
-                          {isWatched ? 'Watched & Logged in Archive' : 'Unwatched · Waiting for you'}
+                      <div className="min-w-0 flex items-center gap-2.5">
+                        <span className="font-tabular text-xs font-bold text-[#d4a359] w-5 shrink-0">
+                          #{item.position}
                         </span>
+                        <div className="min-w-0">
+                          <p className="font-editorial text-sm text-[var(--text-primary)] truncate">
+                            {item.title}
+                          </p>
+                          <span className="font-tabular text-[10px] text-[var(--text-muted)]">
+                            {item.year}
+                          </span>
+                        </div>
                       </div>
-                      {isWatched ? (
-                        <CheckCircle2 className="w-4 h-4 text-sky-300 shrink-0" />
-                      ) : (
-                        <Clock className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
-                      )}
+                      <div className="flex items-center gap-1 shrink-0">
+                        {item.isLiked && (
+                          <Heart className="w-3 h-3 text-rose-400 fill-rose-400" />
+                        )}
+                        {item.rating !== null && (
+                          <span className="font-tabular text-[11px] font-semibold text-[#d4a359]">
+                            {item.rating}★
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      </section>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ==================== MULTI-SCREENING COMPARISON MODAL ==================== */}
       {selectedAnchor && (
@@ -781,7 +992,7 @@ export const RewatchSanctuary: React.FC<RewatchSanctuaryProps> = ({ records, onO
                         )}
                         {scr.isImdbBackfill && (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-tabular">
-                            IMDb Retrospective Backfill (≤ Oct 2022)
+                            {archiveBundle.backfillConfig.fullLabel}
                           </span>
                         )}
                         {scr.isRewatch && (

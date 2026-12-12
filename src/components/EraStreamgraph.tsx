@@ -1,13 +1,12 @@
 import React, { useMemo, useState, useRef } from 'react';
 import * as d3 from 'd3';
-import { FilmRecord } from '../types';
+import { FilmRecord, ArchiveProfileBundle } from '../types';
 import {
   getActiveCinemaCurrents,
   mapRecordToCurrentId,
   computeEmergentEras,
   CurrentResolution
 } from '../lib/analytics';
-import { RATH_PROFILE } from '../lib/letterboxdArchive';
 import {
   Sparkles,
   Layers,
@@ -21,11 +20,13 @@ import {
 
 interface EraStreamgraphProps {
   records: FilmRecord[];
+  archiveBundle: ArchiveProfileBundle;
   onSelectFilmReview?: (filmTitle: string) => void;
 }
 
 export const EraStreamgraph: React.FC<EraStreamgraphProps> = ({
   records,
+  archiveBundle,
   onSelectFilmReview
 }) => {
   const [metric, setMetric] = useState<'films' | 'hours'>('films');
@@ -48,7 +49,10 @@ export const EraStreamgraph: React.FC<EraStreamgraphProps> = ({
   }, [records, excludeImdbBackfill]);
 
   const activeCurrents = useMemo(() => getActiveCinemaCurrents(resolution), [resolution]);
-  const emergentEras = useMemo(() => computeEmergentEras(records), [records]);
+  const emergentEras = useMemo(
+    () => computeEmergentEras(records, archiveBundle.eraWindows),
+    [records, archiveBundle.eraWindows]
+  );
 
   const { timeSeriesData, periods, periodLabels, displayedCurrents, periodTopFilms } = useMemo(() => {
     const map = new Map<string, Record<string, number>>();
@@ -258,13 +262,13 @@ export const EraStreamgraph: React.FC<EraStreamgraphProps> = ({
         <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-6 relative z-10">
           <div>
             <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-[#d4a359] mb-1.5">
-              I · The Living River of Cinema (2021 – 2026)
+              I · The Living River of Cinema ({archiveBundle.yearRangeLabel})
             </p>
             <h2 className="font-editorial text-2xl sm:text-4xl font-normal text-[var(--text-primary)] tracking-tight">
-              Cinematic Currents & The 2024–2025 Supernova
+              {archiveBundle.riverHeadline}
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
-              Scrub across your 6-year screening history to trace how Tamil New Wave grit, poetic heartbreak, South Indian soul, and IMAX sci-fi flowed into your 254-film marathon era.
+              {archiveBundle.riverSubcopy}
             </p>
           </div>
 
@@ -334,30 +338,32 @@ export const EraStreamgraph: React.FC<EraStreamgraphProps> = ({
               ))}
             </div>
 
-            {/* IMDb Backfill Scope Switcher */}
-            <div className="flex items-center bg-black/40 p-1 rounded-full border border-[var(--border-hairline)]">
-              <button
-                onClick={() => setExcludeImdbBackfill(false)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
-                  !excludeImdbBackfill
-                    ? 'bg-white/12 text-white'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                }`}
-              >
-                Full 2021–2026
-              </button>
-              <button
-                onClick={() => setExcludeImdbBackfill(true)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
-                  excludeImdbBackfill
-                    ? 'bg-amber-500/20 text-amber-200 border border-amber-500/35'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                }`}
-                title="Excludes the 177 pre-Oct 26, 2022 IMDb retrospective import logs"
-              >
-                Post-IMDb Only (Nov '22+)
-              </button>
-            </div>
+            {/* Retrospective Backfill Scope Switcher */}
+            {archiveBundle.backfillConfig.hasBackfill && (
+              <div className="flex items-center bg-black/40 p-1 rounded-full border border-[var(--border-hairline)]">
+                <button
+                  onClick={() => setExcludeImdbBackfill(false)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                    !excludeImdbBackfill
+                      ? 'bg-white/12 text-white'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                  }`}
+                >
+                  Full {archiveBundle.yearRangeLabel}
+                </button>
+                <button
+                  onClick={() => setExcludeImdbBackfill(true)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                    excludeImdbBackfill
+                      ? 'bg-amber-500/20 text-amber-200 border border-amber-500/35'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                  }`}
+                  title={archiveBundle.backfillConfig.toggleTooltip}
+                >
+                  {archiveBundle.backfillConfig.toggleOrganicLabel}
+                </button>
+              </div>
+            )}
 
             {/* Metric Switcher */}
             <div className="flex items-center bg-black/40 p-1 rounded-full border border-[var(--border-hairline)]">
@@ -605,24 +611,24 @@ export const EraStreamgraph: React.FC<EraStreamgraphProps> = ({
         </div>
       </section>
 
-      {/* 2. Rath's Letterboxd Top 4 Patron Saints */}
+      {/* 2. Letterboxd Top 4 Patron Saints */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-[#d4a359]">
-              II · Letterboxd Patron Saints (@{RATH_PROFILE.username} · {RATH_PROFILE.location})
+              II · Letterboxd Patron Saints (@{archiveBundle.profile.username} · {archiveBundle.profile.location})
             </p>
             <h3 className="font-editorial text-2xl text-[var(--text-primary)]">
-              The 4 Cornerstones of Your Soul — <span className="italic text-[var(--text-secondary)]">"{RATH_PROFILE.bio}"</span>
+              The 4 Cornerstones of Your Soul — <span className="italic text-[var(--text-secondary)]">"{archiveBundle.profile.bio}"</span>
             </h3>
           </div>
           <span className="font-tabular text-xs text-[var(--text-muted)]">
-            Poetic devotion, musical yearning & bittersweet romance
+            {archiveBundle.patronSubtitle}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {RATH_PROFILE.favoriteFilms.map((fav, idx) => (
+          {archiveBundle.profile.favoriteFilms.map((fav, idx) => (
             <div
               key={fav.title}
               onClick={() => onSelectFilmReview && onSelectFilmReview(fav.title)}

@@ -1,10 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { FilmRecord, CuratedList, UserPersonalNote } from '../types';
-import {
-  PRELOADED_LISTS,
-  PRELOADED_COMMENTS,
-  PRELOADED_WATCHLIST
-} from '../lib/letterboxdArchive';
+import { FilmRecord, CuratedList, UserPersonalNote, ArchiveProfileBundle } from '../types';
 import { computePersonalTagStats } from '../lib/analytics';
 import { loadNotesFromDB, saveNotesToDB } from '../lib/storage';
 import {
@@ -27,15 +22,21 @@ import {
 
 interface ReviewLedgerProps {
   records: FilmRecord[];
+  archiveBundle: ArchiveProfileBundle;
   initialSearchTitle?: string | null;
   onClearInitialSearch?: () => void;
 }
 
 export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
   records,
+  archiveBundle,
   initialSearchTitle,
   onClearInitialSearch
 }) => {
+  const profileLists = archiveBundle.lists;
+  const profileComments = archiveBundle.comments;
+  const profileWatchlist = archiveBundle.watchlist;
+
   const [subView, setSubView] = useState<'reviews' | 'lists' | 'comments' | 'watchlist'>('reviews');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -45,7 +46,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
   const [ratingFilter, setRatingFilter] = useState<'all' | 'journal' | '5' | '4.5+' | 'low'>('all');
   const [sortBy, setSortBy] = useState<'longest' | 'newest' | 'highest' | 'oldest'>('longest');
   const [selectedReviewRecord, setSelectedReviewRecord] = useState<FilmRecord | null>(null);
-  const [activeListId, setActiveListId] = useState<string>(PRELOADED_LISTS[0]?.id || 'movies-that-make-me-feel-something');
+  const [activeListId, setActiveListId] = useState<string>(profileLists[0]?.id || '');
 
   // Personal retrospective annotations persisted to IndexedDB
   const [personalNotes, setPersonalNotes] = useState<Record<string, UserPersonalNote>>({});
@@ -168,6 +169,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
       if (
         ratingFilter === 'journal' &&
         !r.tags.some((t) => t.includes('journal')) &&
+        !(archiveBundle.id === 'naadia' && r.reviewWordCount >= 180) &&
         !(r.title === 'Monkey Man' && r.reviewWordCount > 300) &&
         !(r.title === 'La La Land' && r.watchedDate === '2026-01-01')
       ) {
@@ -204,25 +206,25 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
   }, [reviewedRecords, searchQuery, selectedTag, selectedLexiconWord, ratingFilter, starRange, sortBy]);
 
   const activeList: CuratedList | undefined = useMemo(() => {
-    return PRELOADED_LISTS.find((l) => l.id === activeListId) || PRELOADED_LISTS[0];
-  }, [activeListId]);
+    return profileLists.find((l) => l.id === activeListId) || profileLists[0];
+  }, [activeListId, profileLists]);
 
   const filteredComments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return PRELOADED_COMMENTS.slice(0, 120);
-    return PRELOADED_COMMENTS.filter((c) => c.comment.toLowerCase().includes(q));
-  }, [searchQuery]);
+    if (!q) return profileComments.slice(0, 120);
+    return profileComments.filter((c) => c.comment.toLowerCase().includes(q));
+  }, [searchQuery, profileComments]);
 
   const filteredWatchlist = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return PRELOADED_WATCHLIST;
-    return PRELOADED_WATCHLIST.filter(
+    if (!q) return profileWatchlist;
+    return profileWatchlist.filter(
       (w) =>
         w.title.toLowerCase().includes(q) ||
         String(w.year).includes(q) ||
         w.director.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, profileWatchlist]);
 
   const openReviewModal = (r: FilmRecord) => {
     setSelectedReviewRecord(r);
@@ -271,13 +273,13 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
             <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-[#d4a359] mb-1.5">
-              II · Rath's Inner Monologue & Personal Prose Archive
+              {archiveBundle.ledgerEyebrow}
             </p>
             <h2 className="font-editorial text-2xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
               The Review Ledger & Curated Vaults
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
-              550 KB of raw emotional honesty across {reviewedRecords.length} written reviews, 19 custom diary tags, 5 personal lists (including <span className="italic text-[#f4f0ea]">grieving</span> & <span className="italic text-[#f4f0ea]">movies that make me feel something</span>), and 754 post-theatre comments.
+              {archiveBundle.ledgerSubcopy}
             </p>
           </div>
 
@@ -304,7 +306,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
               }`}
             >
               <ListChecks className="w-3.5 h-3.5 text-[#e05a47]" />
-              <span>Curated Lists ({PRELOADED_LISTS.length})</span>
+              <span>Curated Lists ({profileLists.length})</span>
             </button>
 
             <button
@@ -316,7 +318,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5 text-purple-400" />
-              <span>Comments ({PRELOADED_COMMENTS.length})</span>
+              <span>Comments ({profileComments.length})</span>
             </button>
 
             <button
@@ -328,7 +330,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
               }`}
             >
               <Clock className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Watchlist ({PRELOADED_WATCHLIST.length})</span>
+              <span>Watchlist ({profileWatchlist.length})</span>
             </button>
           </div>
         </div>
@@ -344,9 +346,9 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 subView === 'reviews'
-                  ? 'Search 550KB of reviews by film, quote, feeling ("saved my life", "royal albert hall", "surya", "crying")...'
+                  ? archiveBundle.ledgerSearchPlaceholder
                   : subView === 'comments'
-                  ? 'Search 754 Letterboxd comments...'
+                  ? `Search ${profileComments.length} Letterboxd comments...`
                   : 'Search film title or director...'
               }
               className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-black/45 border border-[var(--border-hairline)] focus:border-[#d4a359] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-all"
@@ -535,10 +537,10 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
           <Brain className="w-5 h-5 text-[#d4a359] shrink-0 mt-0.5" />
           <div className="space-y-1">
             <span className="font-tabular text-xs uppercase tracking-wider text-[#d4a359] font-semibold">
-              Psychological Diagnosis · The Sacred 5★ & The Guarded Heart
+              {archiveBundle.ratingDiagnosisTitle} ({records.filter((r) => r.rating === 5).length} Five-Star Logs)
             </span>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Your rating histogram reveals extreme emotional protection: you almost never log films below 2.5★ because you curate your viewing with meticulous care. Meanwhile, your 5★ pantheon ({records.filter(r => r.rating === 5).length} films) is an impenetrable emotional sanctuary—strictly reserved for films that touch romantic disillusionment, father-son grief, boyhood nostalgia, or transformative musical transcendence.
+              {archiveBundle.ratingDiagnosisCopy}
             </p>
           </div>
         </div>
@@ -654,74 +656,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
 
               {isVulnerabilityExpanded && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-                  {[
-                    {
-                      title: 'Vaaranam Aayiram',
-                      date: '2021-09-08',
-                      year: 2008,
-                      rating: 5,
-                      quote: '"this movie genuinely saved my life"',
-                      tagline: 'Boyhood, grief & the father-son anchor',
-                      psychoanalysis:
-                        'The baseline of your emotional architecture: cinema as a lifeline. You returned to Surya and Krishnan to rebuild your sense of resilience from the ashes.',
-                      filmTitle: 'Vaaranam Aayiram'
-                    },
-                    {
-                      title: 'Monkey Man',
-                      date: '2024-04-06',
-                      year: 2024,
-                      rating: 4.5,
-                      quote: '"watched this when my mental health was in the gutter... physical gym as salvation"',
-                      tagline: 'Channeling visceral pain into discipline',
-                      psychoanalysis:
-                        'A raw confessional where film review dissolved into personal journal: documenting physical training and action cinema to claw out of a deep depressive trough.',
-                      filmTitle: 'Monkey Man'
-                    },
-                    {
-                      title: 'Sapta Sagaradaache Ello',
-                      date: '2024-11-20',
-                      year: 2023,
-                      rating: 5,
-                      quote: '"ocean-deep longing and self-sabotage... hurts in places i forgot existed"',
-                      tagline: 'The anatomy of romantic heartbreak & guilt',
-                      psychoanalysis:
-                        'Diagnoses your deepest romantic vulnerability—the agony of permanent separation, unspoken remorse, and love thwarted by circumstance.',
-                      filmTitle: 'Sapta Sagaradaache Ello - Side A'
-                    },
-                    {
-                      title: 'La La Land (Theatrical)',
-                      date: '2025-07-11',
-                      year: 2016,
-                      rating: 5,
-                      quote: '"finally seeing it where it belongs in a cinema... cried like a baby"',
-                      tagline: 'The sacred pilgrimage to your patron saint',
-                      psychoanalysis:
-                        'After 10 digital watches, sitting in theatrical darkness allowed you to surrender to catharsis without shame, defenses, or restraint.',
-                      filmTitle: 'La La Land'
-                    },
-                    {
-                      title: "La La Land (New Year's)",
-                      date: '2026-01-01',
-                      year: 2016,
-                      rating: 5,
-                      quote: '"entering 2026 reflecting on growth, loneliness, and cautious hope"',
-                      tagline: 'The annual life audit & existential checkpoint',
-                      psychoanalysis:
-                        'Using Sebastian and Mia as your personal emotional mirror every January 1st to assess how much you have grown, what you have lost, and what dreams remain.',
-                      filmTitle: 'La La Land'
-                    },
-                    {
-                      title: 'Aftersun (Elegy for Vaanu)',
-                      date: '2026-01-26',
-                      year: 2022,
-                      rating: 4,
-                      quote: '"dear vaanu, how lucky was i, to feel the pressure of your paws..."',
-                      tagline: 'Transmuting unbearable loss into eternal poetry',
-                      psychoanalysis:
-                        'The peak of vulnerability in your archive: casting aside film criticism entirely to transform Letterboxd into an eternal memorial for your cat Vaanu.',
-                      filmTitle: 'Aftersun'
-                    }
-                  ].map((m) => (
+                  {archiveBundle.vulnerabilityMilestones.map((m) => (
                     <div
                       key={m.date}
                       onClick={() => {
@@ -975,8 +910,8 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
       {subView === 'lists' && (
         <section className="space-y-6">
           {/* List Selector Pills */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {PRELOADED_LISTS.map((lst) => {
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${profileLists.length >= 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-3'} gap-3`}>
+            {profileLists.map((lst) => {
               const active = lst.id === activeList?.id;
               return (
                 <button
@@ -1099,7 +1034,7 @@ export const ReviewLedger: React.FC<ReviewLedgerProps> = ({
                 Post-Screening Banter & Community Comments
               </h3>
               <p className="text-xs text-[var(--text-secondary)]">
-                Showing {filteredComments.length} of {PRELOADED_COMMENTS.length} comments from <code className="text-[#d4a359]">comments.csv</code>
+                Showing {filteredComments.length} of {profileComments.length} comments from <code className="text-[#d4a359]">comments.csv</code>
               </p>
             </div>
           </div>

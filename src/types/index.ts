@@ -230,3 +230,107 @@ export interface UserPersonalNote {
   evokedEmotion: string;
   updatedAt: string;
 }
+
+export type ProfileId = 'rath' | 'naadia';
+
+export type ArchiveUserProfile = RathProfile;
+
+export interface EraWindowConfig {
+  id: string;
+  roman: string;
+  title: string;
+  periodLabel: string;
+  filterFn: (r: FilmRecord) => boolean;
+  narrative: string;
+}
+
+export interface CompanionGroupConfig {
+  tags: string[];
+  label: string;
+  emoji: string;
+  desc: string;
+}
+
+export interface SanctuaryHeroConfig {
+  anchorTitle: string;
+  pillLabel: string;
+  eyebrow: string;
+  headlinePrefix: string;
+  headlineAccent: string;
+  headlineSuffix: string;
+  subcopy: string;
+  badgeLeft: string;
+  badgeRight: string;
+}
+
+export interface JournalAnthologyHighlight {
+  filmTitle: string;
+  year: number;
+  dateLabel: string;
+  ratingLabel: string;
+  themeLabel: string;
+  excerpt: string;
+}
+
+export interface VulnerabilityMilestone {
+  title: string;
+  date: string;
+  year: number;
+  rating: number;
+  quote: string;
+  tagline: string;
+  psychoanalysis: string;
+  filmTitle: string;
+}
+
+export interface ArchiveProfileBundle {
+  id: ProfileId;
+  displayName: string;
+  handleBadge: string;
+  yearRangeLabel: string;
+  patronSubtitle: string;
+  riverHeadline: string;
+  riverSubcopy: string;
+  directorsSubcopy: string;
+  ratingDiagnosisTitle: string;
+  ratingDiagnosisCopy: string;
+  footerTagline: string;
+  ledgerEyebrow: string;
+  ledgerSubcopy: string;
+  ledgerSearchPlaceholder: string;
+  velocityHeadline: string;
+  velocitySubcopy: string;
+  backfillConfig: {
+    hasBackfill: boolean;
+    cutoffDate: string;
+    shortBadge: string;
+    fullLabel: string;
+    toggleOrganicLabel: string;
+    toggleTooltip: string;
+    marathonSubheading: string;
+    marathonFootnote: string;
+  };
+  profile: ArchiveUserProfile;
+  records: FilmRecord[];
+  lists: CuratedList[];
+  comments: CommentRecord[];
+  watchlist: WatchlistRecord[];
+  eraWindows: EraWindowConfig[];
+  directorPsychoanalysis: Record<string, string>;
+  rewatchPsychoanalysis: Record<string, string>;
+  companionGroups: CompanionGroupConfig[];
+  yearPsychoanalysis: Record<string, { title: string; narrative: string }>;
+  vulnerabilityMilestones: VulnerabilityMilestone[];
+  sanctuaryHero: SanctuaryHeroConfig;
+  sanctuarySpotlight:
+    | { kind: 'vaanu_memorial' }
+    | {
+        kind: 'journal_anthology';
+        pillLabel: string;
+        eyebrow: string;
+        headline: string;
+        subcopy: string;
+        curatedListId: string;
+        highlights: JournalAnthologyHighlight[];
+      };
+}

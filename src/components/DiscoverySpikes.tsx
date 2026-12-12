@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FilmRecord, DirectorDossier, DirectorFilmLog } from '../types';
+import { FilmRecord, DirectorDossier, DirectorFilmLog, ArchiveProfileBundle } from '../types';
 import { computeDirectorDossiers } from '../lib/analytics';
 import {
   Compass,
@@ -82,18 +82,23 @@ const getTopFilms = (logs: DirectorFilmLog[]) => {
 
 interface DiscoverySpikesProps {
   records: FilmRecord[];
+  archiveBundle: ArchiveProfileBundle;
   onOpenReview?: (filmTitle: string) => void;
 }
 
 export const DiscoverySpikes: React.FC<DiscoverySpikesProps> = ({
   records,
+  archiveBundle,
   onOpenReview
 }) => {
   const [filterMode, setFilterMode] = useState<'all' | 'indian' | 'global' | 'obsessions'>('all');
   const [sortBy, setSortBy] = useState<'screenings' | 'unique' | 'rating' | 'velocity'>('screenings');
   const [selectedDossier, setSelectedDossier] = useState<DirectorDossier | null>(null);
 
-  const dossiers = useMemo(() => computeDirectorDossiers(records), [records]);
+  const dossiers = useMemo(
+    () => computeDirectorDossiers(records, archiveBundle.directorPsychoanalysis),
+    [records, archiveBundle.directorPsychoanalysis]
+  );
 
   const filteredDossiers = useMemo(() => {
     const indianLangs = new Set(['Tamil', 'Malayalam', 'Telugu', 'Kannada', 'Hindi']);
@@ -126,7 +131,7 @@ export const DiscoverySpikes: React.FC<DiscoverySpikesProps> = ({
               First Contact, Gateway Films & Crown Masterpieces
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
-              From your 8-film Christopher Nolan & Karthik Subbaraj binges to Vetrimaaran's raw grit, Damien Chazelle's 12-screening reign, and Mani Ratnam / GVM poetic romance.
+              {archiveBundle.directorsSubcopy}
             </p>
           </div>
 

@@ -5,7 +5,9 @@ import {
   DirectorDossier,
   RewatchAnchor,
   FranchiseArc,
-  ArchiveStats
+  ArchiveStats,
+  EraWindowConfig,
+  ProfileId
 } from '../types';
 import { RATH_PROFILE } from './letterboxdArchive';
 
@@ -301,11 +303,14 @@ export function computeArchiveStats(records: FilmRecord[]): ArchiveStats {
   };
 }
 
-export function computeEmergentEras(records: FilmRecord[]): EmergentEra[] {
+export function computeEmergentEras(
+  records: FilmRecord[],
+  customWindows?: EraWindowConfig[]
+): EmergentEra[] {
   const diaryRecords = getDatedDiaryRecords(records);
   const activeCurrents = CINEMA_CURRENTS;
 
-  const windows = [
+  const windows: EraWindowConfig[] = customWindows && customWindows.length > 0 ? customWindows : [
     {
       id: 'era-1',
       roman: 'I',
@@ -433,7 +438,11 @@ const DIRECTOR_PSYCHOANALYSIS_DB: Record<string, string> = {
     "Pariyerum Perumal and Karnan strike straight at your emotional core through poetic resistance, symbolic animal grief, and the agonizing weight of caste oppression."
 };
 
-export function computeDirectorDossiers(records: FilmRecord[]): DirectorDossier[] {
+export function computeDirectorDossiers(
+  records: FilmRecord[],
+  customDirectorPsychoanalysis?: Record<string, string>
+): DirectorDossier[] {
+  const directorNotes = customDirectorPsychoanalysis || DIRECTOR_PSYCHOANALYSIS_DB;
   const diary = getDatedDiaryRecords(records);
   const byDirector = new Map<string, FilmRecord[]>();
 
@@ -557,7 +566,7 @@ export function computeDirectorDossiers(records: FilmRecord[]): DirectorDossier[
       peakMonth,
       patternType,
       psychoanalysis:
-        DIRECTOR_PSYCHOANALYSIS_DB[director] ||
+        directorNotes[director] ||
         `A recurring anchor in your personal archive (${sorted.length} screenings across ${uniqueTitles.size} films). Returning to ${director}'s directorial voice offers a reliable aesthetic rhythm and emotional resonance in your cinematic journey.`,
       filmographyLogs: sorted.map((l) => ({
         id: l.id,
@@ -642,9 +651,11 @@ const PSYCHOANALYSIS_DB: Record<string, string> = {
 function buildPsychoanalysis(
   title: string,
   logs: FilmRecord[],
-  anchorKind: RewatchAnchor['anchorKind']
+  anchorKind: RewatchAnchor['anchorKind'],
+  customPsychoanalysisMap?: Record<string, string>
 ): string {
-  if (PSYCHOANALYSIS_DB[title]) return PSYCHOANALYSIS_DB[title];
+  const notesMap = customPsychoanalysisMap || PSYCHOANALYSIS_DB;
+  if (notesMap[title]) return notesMap[title];
 
   const reviews = logs.filter((l) => l.review && l.review.trim().length > 0);
   const tagList = Array.from(new Set(logs.flatMap((l) => l.tags)));
@@ -661,16 +672,24 @@ function buildPsychoanalysis(
   }
 
   if (reviews.length === 1) {
-    return `Logged ${logs.length} times across your archive. While your first watch lived in your pre-2022 memory bank, returning to ${title} on Letterboxd unlocked a rush of nostalgia and sensory appreciation${tagList.length > 0 ? ` (${tagList.join(', ')})` : ''}.`;
+    return `Logged ${logs.length} times across your archive. While your first watch lived in your earlier memory bank, returning to ${title} on Letterboxd unlocked a rush of nostalgia and sensory appreciation${tagList.length > 0 ? ` (${tagList.join(', ')})` : ''}.`;
   }
 
   return `Returned to ${logs.length} times across your viewing history—a quiet, wordless comfort anchor when you just wanted to sit back and let a familiar story carry the evening.`;
 }
 
-export function computeRewatchAnchors(records: FilmRecord[]): RewatchAnchor[] {
+export function computeRewatchAnchors(
+  records: FilmRecord[],
+  options?: {
+    topFourTitles?: Set<string>;
+    psychoanalysisMap?: Record<string, string>;
+  }
+): RewatchAnchor[] {
   const diary = getDatedDiaryRecords(records);
   const byFilm = new Map<string, FilmRecord[]>();
-  const topFourTitles = new Set(RATH_PROFILE.favoriteFilms.map((f) => f.title));
+  const topFourTitles =
+    options?.topFourTitles || new Set(RATH_PROFILE.favoriteFilms.map((f) => f.title));
+  const notesMap = options?.psychoanalysisMap || PSYCHOANALYSIS_DB;
 
   diary.forEach((r) => {
     const key = `${r.title}::${r.releaseYear}`;
@@ -806,13 +825,13 @@ export function computeRewatchAnchors(records: FilmRecord[]): RewatchAnchor[] {
     sorted.forEach((l) => l.tags.forEach((t) => tagSet.add(t)));
 
     // Determine if this is a Childhood / Past-Life Revival:
-    // Either logged only once with Rewatch=Yes, OR logged twice where #1 was the unreviewed 2022-10-26 IMDb backfill and #2 was years later
+    // Either logged only once with Rewatch=Yes, OR logged twice where #1 was an unreviewed retrospective backfill entry and #2 was logged later
     const isChildhoodRevival =
       sorted.length === 1 ||
       (sorted.length === 2 &&
         sorted[0].isImdbBackfill &&
         !sorted[0].review &&
-        sorted[1].watchedDate >= '2024-01-01');
+        sorted[1].watchedDate > sorted[0].watchedDate);
 
     const anchorKind: RewatchAnchor['anchorKind'] = isChildhoodRevival
       ? 'childhood_revival'
@@ -832,7 +851,7 @@ export function computeRewatchAnchors(records: FilmRecord[]): RewatchAnchor[] {
       isLiked: sorted.some((l) => l.isLiked),
       isTopFour: topFourTitles.has(first.title),
       anchorKind,
-      psychoanalysis: buildPsychoanalysis(first.title, sorted, anchorKind),
+      psychoanalysis: buildPsychoanalysis(first.title, sorted, anchorKind, notesMap),
       allTags: Array.from(tagSet),
       lists: first.lists,
       screenings: sorted.map((l) => ({
@@ -860,7 +879,10 @@ export function computeRewatchAnchors(records: FilmRecord[]): RewatchAnchor[] {
 /**
  * Computes both "All-In-One-Go" Series Binge Pills and "Spread-Over-Time" Universe Runs.
  */
-export function computeFranchiseArcs(records: FilmRecord[]): FranchiseArc[] {
+export function computeFranchiseArcs(
+  records: FilmRecord[],
+  profileId: ProfileId = 'rath'
+): FranchiseArc[] {
   const diary = getDatedDiaryRecords(records);
 
   const pickFilms = (predicate: (r: FilmRecord) => boolean) =>
@@ -909,6 +931,98 @@ export function computeFranchiseArcs(records: FilmRecord[]): FranchiseArc[] {
       films
     };
   };
+
+  if (profileId === 'naadia') {
+    const naadiaArcs = [
+      // ALL-IN-ONE-GO MARATHON PILLS
+      buildArc(
+        'naadia-before',
+        'The Before Trilogy (Sunrise · Sunset · Midnight)',
+        '2-Day Winter ’24 Binge + Nov 2025 Thesis Rewatch',
+        'Richard Linklater · Ethan Hawke & Julie Delpy',
+        'all_in_one_go',
+        'Dec 13–14, 2024 · Rewatched Nov 18, 2025',
+        'You devoured all three films across 48 hours in December 2024—screaming "AHHHHHH NOBODY TALKKKK TO ME" after Sunrise, falling hard for Sunset’s fairytale-meets-reality balance, and grieving the harsh honesty of Midnight—before returning a year later with a 5,900-character essay on connection transcending time.',
+        (r) =>
+          r.title === 'Before Sunrise' ||
+          r.title === 'Before Sunset' ||
+          r.title === 'Before Midnight'
+      ),
+      buildArc(
+        'naadia-vampire',
+        'The Gothic Vampire Double-Bill (Nosferatu + Dracula)',
+        'Boxing Day Gothic Obsession + Jan ’25 Encore',
+        'Robert Eggers · Francis Ford Coppola',
+        'all_in_one_go',
+        'Dec 26, 2024 Double Feature · Jan 8, 2025',
+        'Pairing Robert Eggers’ Nosferatu with Francis Ford Coppola’s Bram Stoker’s Dracula on Boxing Day left you genuinely speechless for a week ("i have crossed oceans of time to find you")—and sent you right back to Nosferatu thirteen days later.',
+        (r) => r.title === 'Nosferatu' || r.title === "Bram Stoker's Dracula"
+      ),
+      buildArc(
+        'naadia-insidious',
+        'The Insidious Trilogy w/ Mommy',
+        '1★ → 1★ → 3★ Comedy-Horror Survival Run',
+        'James Wan · Leigh Whannell',
+        'all_in_one_go',
+        'Dec 28, 2024 – Jan 28, 2025',
+        'A hilarious month-long horror marathon watched alongside mommy: roasting the first two chapters before being genuinely shocked that Chapter 3 was funny enough to enjoy—and cheering "got to see my goat elise for one last time!"',
+        (r) => r.title.startsWith('Insidious')
+      ),
+      buildArc(
+        'naadia-scream',
+        'The Scream Back-to-Back (Scream 1 & 2)',
+        'Overnight Winter ’24 Slasher Kickoff',
+        'Wes Craven · Kevin Williamson',
+        'all_in_one_go',
+        'Nov 30 – Dec 1, 2024 (5★ → 4.5★)',
+        'Kicking off your December spooky season with Scream ("peer pressure, i’m far too sensitive") and immediately rolling into Scream 2 the very next night.',
+        (r) => r.title === 'Scream' || r.title === 'Scream 2'
+      ),
+      buildArc(
+        'naadia-mummy',
+        'The Mummy Double Feature (1999 & 2001)',
+        'Same-Day Adventure Comfort Double-Bill',
+        'Stephen Sommers · Brendan Fraser & Rachel Weisz',
+        'all_in_one_go',
+        'Jan 3, 2025 Double Bill (Both 4★)',
+        'Right in the middle of a five-film January 3 marathon day, you queued The Mummy and The Mummy Returns back-to-back for pure 90s adventure charisma.',
+        (r) => r.title === 'The Mummy' || r.title === 'The Mummy Returns'
+      ),
+
+      // SPREAD-OVER-TIME UNIVERSE RUNS
+      buildArc(
+        'naadia-maniratnam',
+        'The Mani Ratnam + A.R. Rahman Canon',
+        '14 Diary Screenings · Your Sole Curated Ranking List',
+        'Mani Ratnam · A.R. Rahman & Ilaiyaraaja',
+        'spread_over_time',
+        'Nayakan · Mouna Raagam · Bombay · Iruvar · Dil Se.. · Guru · OKK',
+        'The true spine of your entire archive. From crowning Mouna Raagam in your Top 4 Patron Saints to ranking 13 Mani Ratnam films and writing under Guru that Mani + A.R. Rahman is your favorite duo ever, his films are where your heart speaks Tamil and Hindi fluently.',
+        (r) => r.director === 'Mani Ratnam'
+      ),
+      buildArc(
+        'naadia-littlewomen',
+        'The Little Women Lineage (2019 × 3 + 1994)',
+        'Autumn Comfort Ritual & Adaptation Comparison',
+        'Greta Gerwig · Gillian Armstrong',
+        'spread_over_time',
+        'Oct – Dec 2024 (3× 5★) · Dec 26, 2025 (1994)',
+        'Three 5★ screenings of Greta Gerwig’s adaptation in two months cemented it in your Top 4—followed a year later by a cozy Christmas revisit to the 1994 classic ("i like greta’s adaptation more. sorry not sorry").',
+        (r) => r.title === 'Little Women'
+      ),
+      buildArc(
+        'naadia-hp',
+        'The Wizarding World (Harry Potter)',
+        'Formative Fantasy Staples (Peak: Prisoner of Azkaban & Deathly Hallows Pt 1)',
+        'Alfonso Cuarón · David Yates · Mike Newell',
+        'spread_over_time',
+        '6 Logged Diary Films · 5★ Favorites',
+        'A bedrock comfort universe across your childhood and catalog—peaking with 5★ honors for Prisoner of Azkaban and Deathly Hallows: Part 1.',
+        (r) => r.title.startsWith('Harry Potter')
+      )
+    ];
+    return naadiaArcs.filter((a) => a.films.length > 0);
+  }
 
   return [
     // ALL-IN-ONE-GO MARATHON PILLS

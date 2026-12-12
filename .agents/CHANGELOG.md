@@ -8,6 +8,19 @@
 
 ## 🧪 Active Beta & Iterative Updates
 
+### 📱 Cinema Chronicle v1.0.0 BETA — The Dual-Archive Edition (Rath & Naadia) — *2026-12-12*
+
+Cinema Chronicle began as a solitary 35mm memory ledger built strictly around one person's Letterboxd export—four chapters of `@rathhh`, 477 films, an 11-screening *La La Land* shrine, and a quiet healing room for Vaanu. Across `v0.1.0` through `v0.4.0 BETA`, we refined the Liquid-Glass Criterion aesthetic, interactive D3 streamgraphs, Airbnb-style star histogram scrubbers, inline director sparklines, and iPhone 16 Pro mobile ergonomics. With **`v1.0.0 BETA`**, Cinema Chronicle crosses its biggest architectural threshold yet: transforming from a single-user monolith into a **Dual-Archive Platform** built to celebrate **both Rath (`@rathhh 🐅`) and Naadia (`@naadia_777 ✨`)** side-by-side with equal emotional depth and museum-grade craftsmanship.
+
+Rather than forcing a fragile runtime scraper or generic template onto Naadia's history, we organized the raw exports cleanly into `data/rath/` and `data/naadia/`, enriched **100% of Naadia's 723 watched films (743 records, 345 diary logs, 170 written reviews, 226 comments, 2,487 watchlist entries, and her `Mani Ratnam Ranked` list)** with verified Director, Language, Cinema Current, and Runtime metadata—including year-qualified disambiguation for remakes like *Little Women* (1994 vs. 2019) and *Nosferatu* (1922 vs. 2024)—resulting in **zero generic fallback placeholders**. Every single exhibit across all five tabs is now driven by a typed `ArchiveProfileBundle` engine, preserving Rath's entire archive, eras, and Vaanu Sanctuary untouched while giving Naadia her own bespoke autobiography grounded verbatim in her diary.
+
+- ✨ **Liquid-Glass Dual-Profile Switcher & Direct-Link Support (`Navbar.tsx`, `App.tsx`, `storage.ts`)**: Added a tactile header switcher (`Rath 🐅` | `Naadia ✨`) backed by `localStorage` persistence, per-profile IndexedDB storage keys, and direct URL deep-linking (`?profile=naadia`) so opening a shared link lands straight inside her archive.
+- 🌊 **Handcrafted Four-Chapter Autobiography & Patron Saints (`profiles.ts`, `EraStreamgraph.tsx`)**: Authored Naadia's four emergent chapters straight from her diary—*I. The Great Catalog & Formative Canon* (cleanly isolating her 207-film Nov 24, 2024 retrospective backfill), *II. The Winter ’24 Marathon & Journal Awakening*, *III. Memory, Longing & Selective Year-End Gems*, and *IV. The 2026 Slow Burn*—crowned by her Top 4 Patron Saints (*Highway*, *Mouna Raagam*, *Phantom Thread*, *Little Women*) and her *Before Sunrise* bio.
+- 🕯️ **Bespoke Sanctuary Exhibits & Franchise Arcs (`RewatchSanctuary.tsx`, `analytics.ts`)**: Built Naadia's 3-chapter ***Bones and All* Crown Comfort Odyssey**, an interactive **Reflective Journal Anthology** paired with her complete 13-film **`mani ratnam ranked`** list, and 8 custom series/universe arcs (*The Before Trilogy*, *Gothic Vampire Double-Bill*, *Insidious Trilogy w/ Mommy*, *Scream*, *The Mummy*, *Mani Ratnam + A.R. Rahman Canon*, *Little Women Lineage*, and *Harry Potter*).
+- 🧠 **Profile-Aware Review Ledger, Directors & Velocity Lens (`ReviewLedger.tsx`, `DiscoverySpikes.tsx`, `GranularTimeline.tsx`)**: Added Naadia's 6 personal Vulnerability Milestones (*Look Back*, *Highway*, *A Real Pain*, *Bones and All*, *Eternal Sunshine*, *Before Sunrise*), 12 custom Director Dossiers (Mani Ratnam, Greta Gerwig, Luca Guadagnino, Yash Chopra, Linklater, PTA, Imtiaz Ali, Miyazaki, Tim Burton, etc.), her real cinema companions (`Winter '24 Marathon`, `With Nihal`, `With Mommy`, `With Dad`), and organic single-day marathon detection.
+
+---
+
 ### 🎨 Cinema Chronicle v0.4.0 BETA — The Mobbin Editorial & Histogram Edition — *2026-11-01*
 
 Integrated real-world UI/UX design patterns inspired by Rath's Mobbin reference library (Airbnb, Unsplash, Instrument, and Universe), elevating tactile interaction and editorial elegance across all devices:

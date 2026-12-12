@@ -1,15 +1,46 @@
-import { FilmRecord, UserPersonalNote } from '../types';
+import { FilmRecord, ProfileId, UserPersonalNote } from '../types';
 
 const DB_NAME = 'cinema_chronicle_db';
 const DB_VERSION = 1;
 const STORE_DATA = 'cinema_dataset';
 const STORE_NOTES = 'user_notes';
+const ACTIVE_PROFILE_KEY = 'cinema_chronicle_active_profile';
 
 interface StoredDataset {
-  id: 'current_archive';
+  id: string;
   filename: string;
   importedAt: string;
   records: Array<Omit<FilmRecord, 'timestamp'> & { timestamp: string }>;
+}
+
+function getArchiveKey(profileId: ProfileId): string {
+  return profileId === 'rath' ? 'current_archive' : `current_archive_${profileId}`;
+}
+
+export function loadActiveProfileId(): ProfileId {
+  try {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('profile') || params.get('u') || '').toLowerCase();
+      if (fromUrl === 'naadia' || fromUrl === 'nads' || fromUrl === 'naadia_777') {
+        localStorage.setItem(ACTIVE_PROFILE_KEY, 'naadia');
+        return 'naadia';
+      }
+      if (fromUrl === 'rath' || fromUrl === 'rathhh') {
+        localStorage.setItem(ACTIVE_PROFILE_KEY, 'rath');
+        return 'rath';
+      }
+      const saved = localStorage.getItem(ACTIVE_PROFILE_KEY);
+      if (saved === 'naadia' || saved === 'rath') return saved;
+    }
+  } catch {}
+  return 'rath';
+}
+
+export function saveActiveProfileId(profileId: ProfileId): void {
+  try {
+    localStorage.setItem(ACTIVE_PROFILE_KEY, profileId);
+  } catch {}
 }
 
 function openDB(): Promise<IDBDatabase> {
@@ -40,7 +71,8 @@ function openDB(): Promise<IDBDatabase> {
  */
 export async function saveArchiveToDB(
   records: FilmRecord[],
-  filename: string
+  filename: string,
+  profileId: ProfileId = 'rath'
 ): Promise<void> {
   try {
     const db = await openDB();
@@ -50,7 +82,7 @@ export async function saveArchiveToDB(
     }));
 
     const payload: StoredDataset = {
-      id: 'current_archive',
+      id: getArchiveKey(profileId),
       filename,
       importedAt: new Date().toISOString(),
       records: serializedRecords
@@ -72,7 +104,7 @@ export async function saveArchiveToDB(
 /**
  * Loads persisted Letterboxd film records from IndexedDB.
  */
-export async function loadArchiveFromDB(): Promise<{
+export async function loadArchiveFromDB(profileId: ProfileId = 'rath'): Promise<{
   records: FilmRecord[];
   filename: string;
   importedAt: string;
@@ -82,7 +114,7 @@ export async function loadArchiveFromDB(): Promise<{
     return new Promise((resolve) => {
       const tx = db.transaction([STORE_DATA], 'readonly');
       const store = tx.objectStore(STORE_DATA);
-      const getReq = store.get('current_archive');
+      const getReq = store.get(getArchiveKey(profileId));
 
       getReq.onsuccess = () => {
         const result: StoredDataset | undefined = getReq.result;
@@ -114,13 +146,13 @@ export async function loadArchiveFromDB(): Promise<{
 /**
  * Purges the custom dataset from IndexedDB (resets to Rath's preloaded Letterboxd archive).
  */
-export async function clearArchiveFromDB(): Promise<void> {
+export async function clearArchiveFromDB(profileId: ProfileId = 'rath'): Promise<void> {
   try {
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction([STORE_DATA], 'readwrite');
       const store = tx.objectStore(STORE_DATA);
-      const delReq = store.delete('current_archive');
+      const delReq = store.delete(getArchiveKey(profileId));
 
       delReq.onsuccess = () => resolve();
       delReq.onerror = () => reject(delReq.error);

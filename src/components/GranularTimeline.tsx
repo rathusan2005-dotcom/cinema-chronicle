@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FilmRecord } from '../types';
+import { FilmRecord, ArchiveProfileBundle } from '../types';
 import {
   BarChart3,
   Calendar,
@@ -17,14 +17,18 @@ import {
 
 interface GranularTimelineProps {
   records: FilmRecord[];
+  archiveBundle: ArchiveProfileBundle;
   onOpenReview?: (filmTitle: string) => void;
 }
 
 export const GranularTimeline: React.FC<GranularTimelineProps> = ({
   records,
+  archiveBundle,
   onOpenReview
 }) => {
-  const [selectedYear, setSelectedYear] = useState<string>('2025');
+  const [selectedYear, setSelectedYear] = useState<string>(
+    archiveBundle.id === 'naadia' ? '2024' : '2025'
+  );
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [metric, setMetric] = useState<'screenings' | 'hours' | 'reviews' | 'words'>('screenings');
 
@@ -33,9 +37,12 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
     [records]
   );
 
-  // 1. Yearly summary (2021 - 2026)
+  // 1. Yearly summary tailored to profile's active span
   const yearBuckets = useMemo(() => {
-    const years = ['2021', '2022', '2023', '2024', '2025', '2026'];
+    const years =
+      archiveBundle.id === 'naadia'
+        ? ['2022', '2023', '2024', '2025', '2026']
+        : ['2021', '2022', '2023', '2024', '2025', '2026'];
     return years.map((yr) => {
       const slice = diaryRecords.filter((r) => r.watchedDate.startsWith(yr));
       const hours = Math.round(slice.reduce((s, r) => s + r.runtimeMinutes, 0) / 60);
@@ -84,12 +91,12 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
     });
   }, [diaryRecords, selectedYear]);
 
-  // 3. Genuine Post-IMDb Double / Triple Feature Marathon Days (2+ films watched on the exact same date after 2022-10-26)
+  // 3. Genuine Post-Backfill Double / Triple Feature Marathon Days
   const marathonDays = useMemo(() => {
     const byDate = new Map<string, FilmRecord[]>();
     diaryRecords.forEach((r) => {
-      // Strictly exclude all pre-Oct 26, 2022 IMDb retrospective backfill entries
-      if (r.isImdbBackfill || r.watchedDate <= '2022-10-26') return;
+      // Strictly exclude retrospective backfill dump entries
+      if (r.isImdbBackfill) return;
       const list = byDate.get(r.watchedDate) || [];
       list.push(r);
       byDate.set(r.watchedDate, list);
@@ -110,36 +117,9 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
     return days.sort((a, b) => b.count - a.count || b.date.localeCompare(a.date)).slice(0, 18);
   }, [diaryRecords]);
 
-  // 4. Social Companions Breakdown (Unifying Niko & Niki into Rath's #1 cinema partner)
+  // 4. Social Companions Breakdown (profile-specific tags)
   const companionGroups = useMemo(() => {
-    const companions = [
-      {
-        tags: ['niko', 'with niki 🎥'],
-        label: 'With Niko / Niki',
-        emoji: '🎬',
-        desc: '83 shared screenings & watch parties — your undisputed #1 cinema partner'
-      },
-      {
-        tags: ['delsya'],
-        label: 'With Delsya',
-        emoji: '✨',
-        desc: '9 screenings together'
-      },
-      {
-        tags: ['nadu !'],
-        label: 'With Nadu',
-        emoji: '🍿',
-        desc: '7 movie nights (incl. La La Land initiation!)'
-      },
-      {
-        tags: ['karry potturr'],
-        label: 'Karry Potturr Marathon',
-        emoji: '⚡',
-        desc: 'Wizarding World binge run'
-      }
-    ];
-
-    return companions.map((c) => {
+    return archiveBundle.companionGroups.map((c) => {
       const logs = diaryRecords.filter((r) => c.tags.some((t) => r.tags.includes(t)));
       return {
         ...c,
@@ -148,7 +128,7 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
         films: logs
       };
     });
-  }, [diaryRecords]);
+  }, [diaryRecords, archiveBundle.companionGroups]);
 
   const maxMonthVal = useMemo(() => {
     return Math.max(...monthBuckets.map((m) => m[metric]), 1);
@@ -162,38 +142,7 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
     return nonZero || null;
   }, [monthBuckets, selectedMonth]);
 
-  const YEAR_PSYCHOANALYSIS: Record<string, { title: string; narrative: string }> = {
-    '2021': {
-      title: 'The Pre-Boxd Awakening (IMDb Retrospective Import)',
-      narrative:
-        'Screenings logged during peak lockdown and childhood memory. Reflects foundational Hollywood high-concept thrillers, childhood staples, and comfort cinema before systematic Letterboxd logging began.'
-    },
-    '2022': {
-      title: 'The Gateway & The Genesis of the Letterboxd Era',
-      narrative:
-        'On 26 Oct 2022, 177 retrospective IMDb logs were imported into Letterboxd. Immediately following this was your first transformative screening of La La Land—the catalyst that permanently rewrote your emotional relationship with movies.'
-    },
-    '2023': {
-      title: 'The Incubation Period & Palate Maturation',
-      narrative:
-        'A steady, deliberate cadence of 21 films exploring modern Indian cinema, festival darlings, and repeat comfort screenings as your critical and emotional palate matured.'
-    },
-    '2024': {
-      title: 'The Cinephile Explosion & Escapist Torrent (144 films · 300+ hrs)',
-      narrative:
-        'A breathtaking cinematic supernova. Movies became your primary sanctuary and emotional processing center. You dove headfirst into auteur marathons, Tamil New Wave grit, and shared cinema nights with friends (over 50 screenings with Niko).'
-    },
-    '2025': {
-      title: 'The High-Stakes Supernova (112 films · 240+ hrs)',
-      narrative:
-        'Total emotional mastery of the archive. You logged the Before Trilogy in 3 days, binged the 8-film Harry Potter run, celebrated La La Land in 35mm and at the Royal Albert Hall with a live orchestra, and wrote your longest, most vulnerable reviews.'
-    },
-    '2026': {
-      title: 'The Grief, Burnout & Rest Sanctuary (16 films)',
-      narrative:
-        'In January 2026, you suffered the profound loss of your cat Vaanu, entering a deep depressive spiral and severe cinema burnout. Cinema Chronicle honors this period not as a failure of productivity, but as a tender, necessary season of healing, grieving, and rest.'
-    }
-  };
+  const YEAR_PSYCHOANALYSIS = archiveBundle.yearPsychoanalysis;
 
   return (
     <div className="space-y-10">
@@ -205,10 +154,10 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
               V · The Velocity Lens — Multi-Scale Chronological Scrubber
             </p>
             <h2 className="font-editorial text-2xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
-              The 2024–2025 Supernova vs 2026 Sanctuary
+              {archiveBundle.velocityHeadline}
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
-              Explore your viewing density across years and months—from your 256-screening peak across 2024–2025 to your quiet 2026 period of rest.
+              {archiveBundle.velocitySubcopy}
             </p>
           </div>
 
@@ -237,11 +186,17 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
           </div>
         </div>
 
-        {/* 6-Year Macro Cards (Click to select year) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {/* Macro Year Cards (Click to select year) */}
+        <div
+          className={`grid grid-cols-2 sm:grid-cols-3 ${
+            yearBuckets.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-6'
+          } gap-3`}
+        >
           {yearBuckets.map((yb) => {
             const isSelected = yb.year === selectedYear;
             const isSupernova = yb.year === '2024' || yb.year === '2025';
+            const isBackfillYr =
+              archiveBundle.id === 'rath' && (yb.year === '2021' || yb.year === '2022');
             return (
               <button
                 key={yb.year}
@@ -264,14 +219,14 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
                       Peak
                     </span>
                   )}
-                  {(yb.year === '2021' || yb.year === '2022') && (
+                  {isBackfillYr && (
                     <span className="px-2 py-0.5 rounded-full text-[9px] font-tabular uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      IMDb Dump
+                      {archiveBundle.backfillConfig.shortBadge}
                     </span>
                   )}
                   {yb.year === '2026' && (
                     <span className="px-2 py-0.5 rounded-full text-[9px] font-tabular uppercase bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                      Rest
+                      {archiveBundle.id === 'naadia' ? 'Slow Burn' : 'Rest'}
                     </span>
                   )}
                 </div>
@@ -473,17 +428,17 @@ export const GranularTimeline: React.FC<GranularTimelineProps> = ({
         </div>
       </section>
 
-      {/* 3. High-Density Marathon Days (2, 3+ Movies in a Single Day — Post-IMDb Backfill Only) */}
+      {/* 3. High-Density Marathon Days (Organic Back-to-Back Days Only) */}
       <section className="space-y-4">
         <div>
           <p className="font-tabular text-[11px] uppercase tracking-[0.2em] text-[#d4a359]">
-            III · Genuine Single-Day Double & Triple Features (Post-IMDb Import Only)
+            III · Genuine Single-Day Double & Triple Features (Organic Diary Only)
           </p>
           <h3 className="font-editorial text-2xl text-[var(--text-primary)]">
-            Real Peak Marathon Days (Excluding the Oct 26, 2022 IMDb Backfill Dump)
+            {archiveBundle.backfillConfig.marathonSubheading}
           </h3>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            All 177 retrospective IMDb logs imported on or before 26 Oct 2022 are filtered out so only your real back-to-back Letterboxd marathon days appear here.
+            {archiveBundle.backfillConfig.marathonFootnote}
           </p>
         </div>
 
