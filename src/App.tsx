@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { FilmRecord, ProfileId } from './types';
+import { FilmRecord, ProfileId, VaultMode, SurfaceTheme } from './types';
 import { getProfileBundle } from './lib/profiles';
 import { computeArchiveStats } from './lib/analytics';
 import { Navbar } from './components/Navbar';
@@ -9,27 +9,36 @@ import { DiscoverySpikes } from './components/DiscoverySpikes';
 import { RewatchSanctuary } from './components/RewatchSanctuary';
 import { GranularTimeline } from './components/GranularTimeline';
 import { UploadModal } from './components/UploadModal';
+import { UsView } from './components/us/UsView';
+import { UsUnlockModal } from './components/us/UsUnlockModal';
 import {
   loadArchiveFromDB,
   saveArchiveToDB,
   clearArchiveFromDB,
   loadActiveProfileId,
-  saveActiveProfileId
+  saveActiveProfileId,
+  loadUsUnlocked,
+  saveUsUnlocked
 } from './lib/storage';
 
 export function App() {
-  const [activeProfileId, setActiveProfileId] = useState<ProfileId>(() => loadActiveProfileId());
-  const archiveBundle = useMemo(() => getProfileBundle(activeProfileId), [activeProfileId]);
+  const [vaultMode, setVaultMode] = useState<VaultMode>(() => loadActiveProfileId());
+  const [isUsUnlocked, setIsUsUnlocked] = useState<boolean>(() => loadUsUnlocked());
+  const [isUsUnlockOpen, setIsUsUnlockOpen] = useState<boolean>(false);
+
+  const soloProfileId: ProfileId = vaultMode === 'naadia' ? 'naadia' : 'rath';
+  const archiveBundle = useMemo(() => getProfileBundle(soloProfileId), [soloProfileId]);
 
   const [records, setRecords] = useState<FilmRecord[]>(() =>
     getProfileBundle(loadActiveProfileId()).records
   );
   const [isCustomData, setIsCustomData] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>('river');
-  const [theme, setTheme] = useState<'oled' | 'criterion'>(() => {
+  const [theme, setTheme] = useState<SurfaceTheme>(() => {
     try {
       const saved = localStorage.getItem('cinema_chronicle_theme');
-      if (saved === 'oled' || saved === 'criterion') return saved;
+      if (saved === 'noir-rose' || saved === 'oled') return 'noir-rose';
+      if (saved === 'criterion') return 'criterion';
     } catch {}
     return 'criterion';
   });
@@ -37,14 +46,15 @@ export function App() {
   const [isUploadOpen, setIsUploadOpen] = useState<boolean>(false);
   const [reviewJumpTitle, setReviewJumpTitle] = useState<string | null>(null);
 
-  // Sync active archive records & check per-profile IndexedDB override on profile switch
+  // Sync active archive records & check per-profile IndexedDB override on solo profile switch
   useEffect(() => {
+    if (vaultMode === 'us') return;
     let isMounted = true;
-    saveActiveProfileId(activeProfileId);
+    saveActiveProfileId(soloProfileId);
     setRecords(archiveBundle.records);
     setIsCustomData(false);
 
-    loadArchiveFromDB(activeProfileId).then((saved) => {
+    loadArchiveFromDB(soloProfileId).then((saved) => {
       if (isMounted && saved && saved.records.length > 0) {
         setRecords(saved.records);
         setIsCustomData(true);
@@ -53,36 +63,50 @@ export function App() {
     return () => {
       isMounted = false;
     };
-  }, [activeProfileId, archiveBundle]);
+  }, [vaultMode, soloProfileId, archiveBundle]);
 
+  // Us mode always wears Noir Rose automatically; solo modes respect user's chosen theme
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const appliedTheme: SurfaceTheme = vaultMode === 'us' ? 'noir-rose' : theme;
+    document.documentElement.setAttribute('data-theme', appliedTheme);
     try {
       localStorage.setItem('cinema_chronicle_theme', theme);
     } catch {}
-  }, [theme]);
+  }, [theme, vaultMode]);
 
   const stats = useMemo(() => {
     return computeArchiveStats(records);
   }, [records]);
 
-  const handleSwitchProfile = (nextId: ProfileId) => {
-    if (nextId === activeProfileId) return;
+  const handleSwitchVaultMode = (nextMode: VaultMode) => {
+    if (nextMode === 'us' && !isUsUnlocked) {
+      setIsUsUnlockOpen(true);
+      return;
+    }
+    if (nextMode === vaultMode) return;
     setReviewJumpTitle(null);
-    setActiveProfileId(nextId);
+    setVaultMode(nextMode);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUsUnlocked = () => {
+    setIsUsUnlocked(true);
+    saveUsUnlocked(true);
+    setIsUsUnlockOpen(false);
+    setVaultMode('us');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCustomDataLoaded = (newRecords: FilmRecord[], filename: string = 'Letterboxd Export') => {
     setRecords(newRecords);
     setIsCustomData(true);
-    saveArchiveToDB(newRecords, filename, activeProfileId);
+    saveArchiveToDB(newRecords, filename, soloProfileId);
   };
 
   const handleResetData = () => {
     setRecords(archiveBundle.records);
     setIsCustomData(false);
-    clearArchiveFromDB(activeProfileId);
+    clearArchiveFromDB(soloProfileId);
   };
 
   const handleJumpToFilmReview = (filmTitle: string) => {
@@ -100,8 +124,10 @@ export function App() {
         theme={theme}
         setTheme={setTheme}
         stats={stats}
-        activeProfileId={activeProfileId}
-        onSwitchProfile={handleSwitchProfile}
+        vaultMode={vaultMode}
+        onSwitchVaultMode={handleSwitchVaultMode}
+        isUsUnlocked={isUsUnlocked}
+        onOpenUsUnlock={() => setIsUsUnlockOpen(true)}
         archiveBundle={archiveBundle}
         isCustomData={isCustomData}
         onOpenUpload={() => setIsUploadOpen(true)}
@@ -109,53 +135,70 @@ export function App() {
       />
 
       {/* Main Content Area — Immediate First-Viewport Immersion */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-36 sm:pb-40 space-y-8 sm:space-y-12">
-        {activeTab === 'river' && (
-          <EraStreamgraph
-            key={`river-${activeProfileId}`}
-            records={records}
-            archiveBundle={archiveBundle}
-            onSelectFilmReview={handleJumpToFilmReview}
-          />
-        )}
+      <main
+        className={`flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 space-y-8 sm:space-y-12 ${
+          vaultMode === 'us' ? 'pb-16 sm:pb-20' : 'pb-36 sm:pb-40'
+        }`}
+      >
+        {vaultMode === 'us' ? (
+          <UsView />
+        ) : (
+          <>
+            {activeTab === 'river' && (
+              <EraStreamgraph
+                key={`river-${soloProfileId}`}
+                records={records}
+                archiveBundle={archiveBundle}
+                onSelectFilmReview={handleJumpToFilmReview}
+              />
+            )}
 
-        {activeTab === 'ledger' && (
-          <ReviewLedger
-            key={`ledger-${activeProfileId}`}
-            records={records}
-            archiveBundle={archiveBundle}
-            initialSearchTitle={reviewJumpTitle}
-            onClearInitialSearch={() => setReviewJumpTitle(null)}
-          />
-        )}
+            {activeTab === 'ledger' && (
+              <ReviewLedger
+                key={`ledger-${soloProfileId}`}
+                records={records}
+                archiveBundle={archiveBundle}
+                initialSearchTitle={reviewJumpTitle}
+                onClearInitialSearch={() => setReviewJumpTitle(null)}
+              />
+            )}
 
-        {activeTab === 'directors' && (
-          <DiscoverySpikes
-            key={`directors-${activeProfileId}`}
-            records={records}
-            archiveBundle={archiveBundle}
-            onOpenReview={handleJumpToFilmReview}
-          />
-        )}
+            {activeTab === 'directors' && (
+              <DiscoverySpikes
+                key={`directors-${soloProfileId}`}
+                records={records}
+                archiveBundle={archiveBundle}
+                onOpenReview={handleJumpToFilmReview}
+              />
+            )}
 
-        {activeTab === 'sanctuary' && (
-          <RewatchSanctuary
-            key={`sanctuary-${activeProfileId}`}
-            records={records}
-            archiveBundle={archiveBundle}
-            onOpenReview={handleJumpToFilmReview}
-          />
-        )}
+            {activeTab === 'sanctuary' && (
+              <RewatchSanctuary
+                key={`sanctuary-${soloProfileId}`}
+                records={records}
+                archiveBundle={archiveBundle}
+                onOpenReview={handleJumpToFilmReview}
+              />
+            )}
 
-        {activeTab === 'lens' && (
-          <GranularTimeline
-            key={`lens-${activeProfileId}`}
-            records={records}
-            archiveBundle={archiveBundle}
-            onOpenReview={handleJumpToFilmReview}
-          />
+            {activeTab === 'lens' && (
+              <GranularTimeline
+                key={`lens-${soloProfileId}`}
+                records={records}
+                archiveBundle={archiveBundle}
+                onOpenReview={handleJumpToFilmReview}
+              />
+            )}
+          </>
         )}
       </main>
+
+      {/* Secret 2-Question Relationship Quiz Modal */}
+      <UsUnlockModal
+        isOpen={isUsUnlockOpen}
+        onClose={() => setIsUsUnlockOpen(false)}
+        onUnlocked={handleUsUnlocked}
+      />
 
       {/* Letterboxd CSV Ingest Modal */}
       <UploadModal
@@ -166,20 +209,28 @@ export function App() {
       />
 
       {/* Archival Colophon Footer */}
-      <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] pt-6 pb-36 sm:pb-32 text-xs text-[var(--text-muted)]">
+      <footer
+        className={`border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] pt-6 text-xs text-[var(--text-muted)] ${
+          vaultMode === 'us' ? 'pb-12' : 'pb-36 sm:pb-32'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#d4a359]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-foil)]" />
             <span className="font-editorial italic text-sm text-[var(--text-secondary)]">
-              {archiveBundle.footerTagline}
+              {vaultMode === 'us'
+                ? 'Cinema Chronicle — Us <3 · Rath (@rathhh 🐅) & Naadia (@naadia_777 ✨)'
+                : archiveBundle.footerTagline}
             </span>
           </div>
 
           <div className="flex items-center gap-4 font-tabular text-[11px]">
-            <span>{archiveBundle.yearRangeLabel}</span>
+            <span>{vaultMode === 'us' ? '2025 – Forever' : archiveBundle.yearRangeLabel}</span>
             <span>·</span>
             <span>
-              {stats.totalBoxdFilms} Films · {stats.totalWrittenReviews} Written Reviews
+              {vaultMode === 'us'
+                ? '189 Shared Films · 4 Unanimous 5★s'
+                : `${stats.totalBoxdFilms} Films · ${stats.totalWrittenReviews} Written Reviews`}
             </span>
             <span>·</span>
             <span>100% Local-First Execution</span>

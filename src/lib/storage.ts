@@ -5,6 +5,22 @@ const DB_VERSION = 1;
 const STORE_DATA = 'cinema_dataset';
 const STORE_NOTES = 'user_notes';
 const ACTIVE_PROFILE_KEY = 'cinema_chronicle_active_profile';
+const US_UNLOCKED_KEY = 'cinema_chronicle_us_unlocked';
+
+export function loadUsUnlocked(): boolean {
+  try {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(US_UNLOCKED_KEY) === 'true';
+    }
+  } catch {}
+  return false;
+}
+
+export function saveUsUnlocked(unlocked: boolean): void {
+  try {
+    localStorage.setItem(US_UNLOCKED_KEY, unlocked ? 'true' : 'false');
+  } catch {}
+}
 
 interface StoredDataset {
   id: string;

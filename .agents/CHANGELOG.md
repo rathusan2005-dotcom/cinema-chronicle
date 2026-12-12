@@ -8,6 +8,23 @@
 
 ## 🧪 Active Beta & Iterative Updates
 
+### 📱 Cinema Chronicle v2.0.0 BETA — The Us <3 Love-Letter Edition — *2026-12-12*
+
+In `v1.0.0 BETA`, Cinema Chronicle expanded from Rath’s solo 35mm memory ledger into a dual-archive platform housing both `@rathhh` and `@naadia_777` side-by-side. With **`v2.0.0 BETA`**, the two archives finally meet in the middle—introducing **`Us <3`**, a hidden, pink-and-black love-letter Vault Mode designed as a secret gift for Naadia that tells the real story of how the two of you met and grew together through Letterboxd.
+
+Rather than burying the experience behind a cold analytics dashboard, **`Us <3`** begins with a surprise: a softly pulsing `♡` tucked beside `@naadia_777` (invisible in Rath’s view) that launches a two-question relationship quiz with no skip button and escalating hints (*"what movie turned naadia into rathu's chellamma?"* and *"who loves who more?"* with George Orwell / Animal Farm hints). Even when answered on the very first try, every hint reveals afterward in a *"hints you didn’t even need 💌"* card before unlocking **`Us <3`** permanently in the header switcher. Alongside the new Vault Mode, **`Noir Rose`** (pitch-black obsidian canvas with blush-pink glows and rose hairline borders) replaces `OLED` across solo modes and serves as the permanent candlelit look of **`Us <3`**.
+
+- 💌 **Secret Two-Question `Us Unlock` Quiz (`UsUnlockModal.tsx`, `Navbar.tsx`, `storage.ts`)**: Hidden `♡` trigger exclusively on Naadia’s profile, strict answer normalization, progressive hint ladders, full post-solve hint reveal, `localStorage` persistence (`cinema_chronicle_us_unlocked`), and zero URL bypass.
+- 🖤💗 **Noir Rose Aesthetic & CSS-Only Motion (`index.css`, `App.tsx`)**: Replaced `OLED` with `Noir Rose` (`Noir Rose | 35mm` in solo modes, locked to `Noir Rose` in `Us <3`) with slow drifting CSS rose-petal glows, a subtle heartbeat pulse on `♡`, and full `prefers-reduced-motion` support.
+- 📖 **Seven Intimate Chapters (`UsView.tsx`, `usContent.ts`, `usAnalytics.ts`)**:
+  - **I. The First Comment**: Verbatim love-letter chat-bubble reconstruction of the Feb 5–12, 2025 *La La Land* #6 thread (*"my future chellakutty"*, *"where's my soulmate"*, Naadia’s Feb 8 comment, UK/US TFL banter, and the Feb 12 *Before Sunrise* payoff).
+  - **II. Shared Nights & Off-Letterboxd Memory**: Real watch nights (*La La Land* Nov 22, 2025 & 3 AM *The Conjuring* Jun 12, 2025) paired with a hand-written **Game of Thrones (Seasons 1–4)** card.
+  - **III. Love-Letter Recs & IV. Parallel Canon**: The `#nadu !` shelf (*Highway*, *Before* trilogy, *Anora*), 4 unanimous 5★ soul films, 16 shared 4.5★+ classics, same-day *Youth* watch, and a playful **Sync %** + *harsher critic* readout.
+  - **V. Letters in the Margins, VI. Split Cards & VII. Date-Night Picker**: Real Boxd comment exchanges (*RATH riddle*, the *96* poetry exchange, *chellamaaa*) + full unfiltered toggle, His vs. Hers split cards across 189 shared films, and an interactive **Spin Tonight’s Double Feature** roulette across 100 shared watchlist films and both blindspot pools.
+- ✍️ **Editable Content Hub (`usContent.ts`) & Domain Glossary (`GLOSSARY.md`)**: Centralized every personal draft (hero subtitle, *how we grew*, Game of Thrones card, and signed closing note) in one cleanly commented file, with canonical terms documented in `GLOSSARY.md`.
+
+---
+
 ### 📱 Cinema Chronicle v1.0.0 BETA — The Dual-Archive Edition (Rath & Naadia) — *2026-12-12*
 
 Cinema Chronicle began as a solitary 35mm memory ledger built strictly around one person's Letterboxd export—four chapters of `@rathhh`, 477 films, an 11-screening *La La Land* shrine, and a quiet healing room for Vaanu. Across `v0.1.0` through `v0.4.0 BETA`, we refined the Liquid-Glass Criterion aesthetic, interactive D3 streamgraphs, Airbnb-style star histogram scrubbers, inline director sparklines, and iPhone 16 Pro mobile ergonomics. With **`v1.0.0 BETA`**, Cinema Chronicle crosses its biggest architectural threshold yet: transforming from a single-user monolith into a **Dual-Archive Platform** built to celebrate **both Rath (`@rathhh 🐅`) and Naadia (`@naadia_777 ✨`)** side-by-side with equal emotional depth and museum-grade craftsmanship.

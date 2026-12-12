@@ -2,21 +2,22 @@
 
 @layer base {
   :root,
+  [data-theme="noir-rose"],
   [data-theme="oled"] {
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-serif: 'Newsreader', Georgia, serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    --bg-canvas: #000000;
-    --bg-elevated: #0a0b0e;
-    --bg-surface: rgba(16, 17, 22, 0.72);
-    --bg-glass-dock: rgba(20, 21, 27, 0.76);
-    --text-primary: #f2f0ea;
-    --text-secondary: #a8a49c;
-    --text-muted: #6e6a63;
-    --accent-foil: #d4a359;
-    --border-hairline: rgba(242, 240, 234, 0.08);
-    --border-specular: rgba(242, 240, 234, 0.14);
+    --bg-canvas: #050204;
+    --bg-elevated: #0e070b;
+    --bg-surface: rgba(20, 9, 16, 0.78);
+    --bg-glass-dock: rgba(18, 8, 14, 0.84);
+    --text-primary: #fdf2f8;
+    --text-secondary: #d4b2c2;
+    --text-muted: #8a6a79;
+    --accent-foil: #f472b6;
+    --border-hairline: rgba(244, 114, 182, 0.14);
+    --border-specular: rgba(249, 168, 212, 0.24);
   }
 
   [data-theme="criterion"],
@@ -98,4 +99,76 @@ body {
 .vinyl-sleeve {
   box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Us <3 — Noir Rose Love-Letter Surface & CSS-Only Gentle Motion */
+.us-plate {
+  background: linear-gradient(155deg, rgba(22, 9, 17, 0.92) 0%, rgba(10, 4, 8, 0.95) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.18);
+  box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(251, 207, 232, 0.08);
+}
+
+@keyframes gentleHeartbeat {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  18% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+  34% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.98;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes petalDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+    opacity: 0.34;
+  }
+}
+
+@keyframes petalDriftAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translate3d(-16px, 12px, 0) scale(1.08);
+    opacity: 0.3;
+  }
+}
+
+.us-heartbeat {
+  animation: gentleHeartbeat 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.us-petal-glow {
+  animation: petalDrift 16s ease-in-out infinite;
+}
+
+.us-petal-glow-alt {
+  animation: petalDriftAlt 20s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .us-heartbeat,
+  .us-petal-glow,
+  .us-petal-glow-alt {
+    animation: none !important;
+  }
 }

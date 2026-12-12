@@ -1,15 +1,15 @@
 # 🎬 Cinema Chronicle — Status & Fast Handoff
 
-- **Active Version**: `v1.0.0 BETA` (*The Dual-Archive Edition*) — source of truth in `src/version.ts`
+- **Active Version**: `v2.0.0 BETA` (*The Us <3 Love-Letter Edition*) — source of truth in `src/version.ts`
 - **Live Deploy**: Vercel continuous deploy on push to `origin/main` (`cinema-chronicle-brown.vercel.app`)
-- **Direct Links**: Default opens `@rathhh`; append `?profile=naadia` to open directly into Naadia (`@naadia_777`).
+- **Direct Links**: Default opens `@rathhh`; `?profile=naadia` opens directly into Naadia (`@naadia_777`). No URL bypass for `Us <3` — unlocked via the pulsing `♡` next to `@naadia_777` after answering the 2-question quiz.
 
 ## Current Architecture
-- **Dual-Profile Engine (`src/lib/profiles.ts`)**: Typed `ArchiveProfileBundle` powers both Rath (`src/lib/letterboxdArchive.ts`) and Naadia (`src/lib/naadiaArchiveData.ts` + `src/lib/naadiaMetadata.ts`).
-- **Raw Data Folders**: `data/rath/` (477 films, 287 reviews) and `data/naadia/` (723 films, 345 diary logs, 170 reviews, 2,487 watchlist, `mani-ratnam-ranked.csv`).
-- **Metadata Enrichment**: 100% coverage across both archives (~1,010 films with verified director/language/movement/runtime + `Title::Year` remake overrides).
-- **Persistence (`src/lib/storage.ts`)**: Active profile persisted in `localStorage` (`cinema_chronicle_active_profile`); custom CSV overrides stored per-profile in IndexedDB.
+- **3 Vault Modes (`src/App.tsx`, `src/components/Navbar.tsx`)**: `Rath 🐅`, `Naadia ✨`, and hidden `Us <3` (revealed in switcher once unlocked via `UsUnlockModal.tsx` and persisted in `localStorage` under `cinema_chronicle_us_unlocked`).
+- **Themes (`src/index.css`)**: `Noir Rose` (pink-and-black, replaces OLED in solo modes & permanent in `Us <3`) and `35mm` (warm Criterion).
+- **Us <3 Engine (`src/lib/usAnalytics.ts`, `src/lib/usContent.ts`, `src/components/us/`)**: 7 intimate chapters (First Comment thread, Shared Nights + GoT S1–4 card, Love-Letter Recs, Parallel Canon + Sync %, Letters in the Margins, Split Cards, Date-Night Picker). All personal drafts editable in `src/lib/usContent.ts`.
+- **Domain Glossary**: Canonical terms in `GLOSSARY.md`.
 
 ## Next Planned Milestone
-- [ ] **"Us / Double Feature" Comparison Tab**: Shared Canon overlap, Taste Compatibility score, Soulmate 5★ agreements vs. Spicy Disagreements (side-by-side reviews), Blindspot Exchange, and Shared Watchlist Date-Night Picker.
+- [ ] **Personal Copy Polish**: Rath to customize the draft lines in `src/lib/usContent.ts` (Game of Thrones details, "how we grew", closing love note).
 - [ ] **Poster Artwork / Visual Stills Integration**: Optional visual stills or posters.

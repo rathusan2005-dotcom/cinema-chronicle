@@ -232,6 +232,8 @@ export interface UserPersonalNote {
 }
 
 export type ProfileId = 'rath' | 'naadia';
+export type VaultMode = 'rath' | 'naadia' | 'us';
+export type SurfaceTheme = 'noir-rose' | 'criterion';
 
 export type ArchiveUserProfile = RathProfile;
 
